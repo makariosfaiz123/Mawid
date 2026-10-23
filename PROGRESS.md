@@ -2,7 +2,7 @@
 
 Claude Code: update this file as you work. Tick a step only when its **Done when** is true (build + tests green, committed).
 
-**Current status:** B2 done; next B3
+**Current status:** B3 done; next B4
 **Notes for next session:** _(write here what to know when resuming)_
 
 ## Day-0 spike (separate prompt, AFTER the backend runs locally and BEFORE the first deployment)
@@ -12,7 +12,7 @@ Claude Code: update this file as you work. Tick a step only when its **Done when
 - [x] **B0 Bootstrap** — `git init`, folders, `.gitignore`, `.editorconfig`, `global.json` (SDK 10), `Directory.Build.props`, `Directory.Packages.props` (central package management), 4 src projects + 2 test projects with the reference graph from `CLAUDE.md`, architecture test. **Done when:** empty solution builds, architecture test passes.
 - [x] **B1 Domain** — entities, enums, value objects, repository interfaces, `SlotCalculator` (+ unit tests for every case in `docs/spec/07-testing.md` §Unit). **Done when:** calculator tests green, including DST cases.
 - [x] **B2 Application** — `Result<T>`/`Error`, ports, DTOs, FluentValidation validators (incl. Egyptian phone normalization), services: Business, Catalog (services), Staff, Availability, Booking, OwnerAppointments, Dashboard, Auth. **Done when:** unit tests with fakes pass.
-- [ ] **B3 Persistence** — `MawidDbContext`, entity configurations, initial migration, repositories, unique-violation detector, `Idempotency` filtered index, startup migrate flag. **Done when:** migration applies to a SQL Server container.
+- [x] **B3 Persistence** — `MawidDbContext`, entity configurations, initial migration, repositories, unique-violation detector, `Idempotency` filtered index, startup migrate flag. **Done when:** migration applies to a SQL Server container.
 - [ ] **B4 Identity & tokens** — Identity setup, `Owner` role, JWT access token, rotating refresh tokens with reuse detection, `IManageTokenService` (HMAC). **Done when:** auth integration tests pass.
 - [ ] **B5 Email** — `IEmailSender`, `BrevoEmailSender`, `FakeEmailSender`, ar/en templates (4 kinds), `EmailOutbox` + dispatcher. **Done when:** template tests pass and Fake sender captures mails in tests.
 - [ ] **B6 API layer** — `Program.cs`, all controllers from `docs/spec/04-api.md`, ProblemDetails mapping, CORS, rate limiting, forwarded headers, Serilog, OpenAPI + Scalar, `/health`, `/health/ready`. **Done when:** Scalar lists every endpoint and manual calls work.

@@ -57,3 +57,5 @@ _One line each: decision — why._
 - Time-off creation/deletion pushes `SlotsChanged` for at most the first 62 dates of the range (the longest range clients query).
 - Outbox delivery is at-least-once: an immediate dispatch and a job run could in theory send the same message twice; claiming rows before sending would risk losing mail, which is worse.
 - `ICurrentBusinessAccessor` returns the tracked `Business` entity (not just the id) so services can use its time zone and slug without a second lookup.
+- Until Docker is available, SQL-Server-backed tests run against a SQL Server LocalDB instance via the `MAWID_TEST_SQLSERVER` environment variable; without it the tests start a Testcontainers SQL Server 2022 container as specified.
+- The initial migration was verified on SQL Server 2025 (LocalDB). All `Guid` keys use `ValueGeneratedNever()` because ids are created in code (otherwise EF treats new children of a tracked parent as modified).
