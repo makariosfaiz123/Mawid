@@ -81,7 +81,11 @@ builder.Services.AddCors(options => options.AddPolicy(CorsPolicies.Web, policy =
 
 builder.Services
     .AddControllers(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
-    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = ExceptionHandling.InvalidModelState)
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = ExceptionHandling.InvalidModelState;
+        options.SuppressMapClientErrors = true; // body-less 4xx results get our problem body (with `code`) from UseStatusCodePages
+    })
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
