@@ -1,5 +1,6 @@
 using Mawid.Application.Abstractions;
 using Mawid.Domain.Repositories;
+using Mawid.Infrastructure.Email;
 using Mawid.Infrastructure.Identity;
 using Mawid.Infrastructure.Persistence;
 using Mawid.Infrastructure.Persistence.Repositories;
@@ -13,12 +14,13 @@ namespace Mawid.Infrastructure;
 
 public static class DependencyInjection
 {
-    /// <summary>Registers persistence, identity and tokens (email is added in <c>AddEmail</c>).</summary>
+    /// <summary>Registers persistence, identity, tokens and email.</summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddPersistence(configuration);
         services.AddIdentityAndTokens(configuration);
+        services.AddEmail(configuration);
         return services;
     }
 
@@ -48,6 +50,39 @@ public static class DependencyInjection
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
         services.AddScoped<IOutboxRepository, OutboxRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        return services;
+    }
+
+    /// <summary>Email: Brevo HTTP API when <c>Email:Provider=Brevo</c>, otherwise the in-memory fake sender.</summary>
+    public static IServiceCollection AddEmail(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.Configure<BrevoOptions>(configuration.GetSection(BrevoOptions.SectionName));
+        services.AddSingleton<IEmailTemplateRenderer, EmailTemplateRenderer>();
+        services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();
+
+        if (string.Equals(configuration["Email:Provider"], "Brevo", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddHttpClient<IEmailSender, BrevoEmailSender>(client =>
+                {
+                    client.BaseAddress = new Uri("https://api.brevo.com/");
+                    client.Timeout = Timeout.InfiniteTimeSpan; // the resilience handler enforces the timeouts
+                })
+                .AddStandardResilienceHandler(options =>
+                {
+                    // The host is slow and limited: short attempts, one retry on transient failures.
+                    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(10);
+                    options.Retry.MaxRetryAttempts = 1;
+                    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(25);
+                    options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(30);
+                });
+        }
+        else
+        {
+            services.AddSingleton<FakeEmailSender>();
+            services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<FakeEmailSender>());
+        }
+
         return services;
     }
 
