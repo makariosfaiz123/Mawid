@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Mawid.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(MawidDbContext))]
-    [Migration("20261023143149_InitialCreate")]
+    [Migration("20261023143448_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -285,6 +285,7 @@ namespace Mawid.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("RevokedAtUtc")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("TokenHash")

@@ -22,6 +22,9 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
         builder.Property(t => t.Id).ValueGeneratedNever();
 
         builder.Property(t => t.TokenHash).HasMaxLength(64).IsRequired();
+
+        // Rotation is a compare-and-set on RevokedAtUtc, so two parallel refreshes can never both succeed.
+        builder.Property(t => t.RevokedAtUtc).IsConcurrencyToken();
         builder.HasIndex(t => t.TokenHash).IsUnique();
         builder.HasIndex(t => t.UserId);
 

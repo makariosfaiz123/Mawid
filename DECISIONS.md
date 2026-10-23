@@ -59,3 +59,6 @@ _One line each: decision — why._
 - `ICurrentBusinessAccessor` returns the tracked `Business` entity (not just the id) so services can use its time zone and slug without a second lookup.
 - Until Docker is available, SQL-Server-backed tests run against a SQL Server LocalDB instance via the `MAWID_TEST_SQLSERVER` environment variable; without it the tests start a Testcontainers SQL Server 2022 container as specified.
 - The initial migration was verified on SQL Server 2025 (LocalDB). All `Guid` keys use `ValueGeneratedNever()` because ids are created in code (otherwise EF treats new children of a tracked parent as modified).
+- Refresh-token rotation is a compare-and-set on `RevokedAtUtc` (concurrency token), so two parallel refreshes with the same token can never both succeed; the loser gets `refresh_token_invalid`. Because presenting an already-revoked token revokes the whole family (per spec), a benign double-submit can also end that session: the frontend BFF must serialize refresh calls.
+- Lockout: the failed attempt that reaches the limit (5th) already answers `account_locked` (423), as ASP.NET's own sign-in does; unknown emails answer `invalid_credentials` with the same text as a wrong password.
+- Every registered user gets the single `Owner` role and the JWT always carries `role=Owner`; there is no other role in the MVP.

@@ -282,6 +282,7 @@ namespace Mawid.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("RevokedAtUtc")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime2(0)");
 
                     b.Property<string>("TokenHash")

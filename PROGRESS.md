@@ -2,7 +2,7 @@
 
 Claude Code: update this file as you work. Tick a step only when its **Done when** is true (build + tests green, committed).
 
-**Current status:** B3 done; next B4
+**Current status:** B4 done; next B5
 **Notes for next session:** _(write here what to know when resuming)_
 
 ## Day-0 spike (separate prompt, AFTER the backend runs locally and BEFORE the first deployment)
@@ -13,7 +13,7 @@ Claude Code: update this file as you work. Tick a step only when its **Done when
 - [x] **B1 Domain** — entities, enums, value objects, repository interfaces, `SlotCalculator` (+ unit tests for every case in `docs/spec/07-testing.md` §Unit). **Done when:** calculator tests green, including DST cases.
 - [x] **B2 Application** — `Result<T>`/`Error`, ports, DTOs, FluentValidation validators (incl. Egyptian phone normalization), services: Business, Catalog (services), Staff, Availability, Booking, OwnerAppointments, Dashboard, Auth. **Done when:** unit tests with fakes pass.
 - [x] **B3 Persistence** — `MawidDbContext`, entity configurations, initial migration, repositories, unique-violation detector, `Idempotency` filtered index, startup migrate flag. **Done when:** migration applies to a SQL Server container.
-- [ ] **B4 Identity & tokens** — Identity setup, `Owner` role, JWT access token, rotating refresh tokens with reuse detection, `IManageTokenService` (HMAC). **Done when:** auth integration tests pass.
+- [x] **B4 Identity & tokens** — Identity setup, `Owner` role, JWT access token, rotating refresh tokens with reuse detection, `IManageTokenService` (HMAC). **Done when:** auth integration tests pass.
 - [ ] **B5 Email** — `IEmailSender`, `BrevoEmailSender`, `FakeEmailSender`, ar/en templates (4 kinds), `EmailOutbox` + dispatcher. **Done when:** template tests pass and Fake sender captures mails in tests.
 - [ ] **B6 API layer** — `Program.cs`, all controllers from `docs/spec/04-api.md`, ProblemDetails mapping, CORS, rate limiting, forwarded headers, Serilog, OpenAPI + Scalar, `/health`, `/health/ready`. **Done when:** Scalar lists every endpoint and manual calls work.
 - [ ] **B7 SignalR** — `PublicHub`, `OwnerHub`, `IRealtimeNotifier`, JWT via `access_token` query. **Done when:** hub integration tests receive events.

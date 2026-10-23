@@ -1,16 +1,25 @@
+using Mawid.Application.Common;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Mawid.Infrastructure.Persistence;
 
-/// <summary>Applies migrations (and, later, seed data) at startup, controlled by feature flags.</summary>
+/// <summary>Applies migrations, ensures the Owner role exists and (later) seeds demo data, controlled by feature flags.</summary>
 public sealed class DatabaseInitializer(
     MawidDbContext db,
+    RoleManager<IdentityRole<Guid>> roles,
     IConfiguration configuration,
     ILogger<DatabaseInitializer> logger)
 {
     public async Task InitializeAsync(CancellationToken cancellationToken)
+    {
+        await MigrateAsync(cancellationToken);
+        await EnsureRolesAsync();
+    }
+
+    private async Task MigrateAsync(CancellationToken cancellationToken)
     {
         if (!configuration.GetValue("Features:RunMigrationsOnStartup", true))
         {
@@ -27,5 +36,22 @@ public sealed class DatabaseInitializer(
 
         logger.LogInformation("Applying {Count} pending migration(s): {Migrations}", pending.Count, string.Join(", ", pending));
         await db.Database.MigrateAsync(cancellationToken);
+    }
+
+    private async Task EnsureRolesAsync()
+    {
+        if (await roles.RoleExistsAsync(Roles.Owner))
+        {
+            return;
+        }
+
+        var created = await roles.CreateAsync(new IdentityRole<Guid>(Roles.Owner) { Id = Guid.CreateVersion7() });
+        if (!created.Succeeded)
+        {
+            throw new InvalidOperationException(
+                $"Could not create the Owner role: {string.Join(", ", created.Errors.Select(e => e.Description))}");
+        }
+
+        logger.LogInformation("Created the {Role} role", Roles.Owner);
     }
 }
