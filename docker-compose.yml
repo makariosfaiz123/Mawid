@@ -1,0 +1,58 @@
+# Local stack: SQL Server + the API.   docker compose up --build
+#
+# Works out of the box: every variable has a development-only default. To change one, copy
+# .env.example to .env (never commit it). Docker Desktop needs >= 2 GB RAM for the SQL Server image.
+name: mawid
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Mawid_Dev#2026}
+    ports:
+      - "1433:1433"
+    volumes:
+      - mawid-sql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Server=db,1433;Database=Mawid;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Mawid_Dev#2026};TrustServerCertificate=True;Encrypt=False"
+      Jwt__Key: ${Jwt__Key:-dev-only-jwt-signing-key-do-not-use-in-production-0123456789}
+      Jwt__Issuer: ${Jwt__Issuer:-mawid-api}
+      Jwt__Audience: ${Jwt__Audience:-mawid-web}
+      Jwt__AccessTokenMinutes: ${Jwt__AccessTokenMinutes:-15}
+      Jwt__RefreshTokenDays: ${Jwt__RefreshTokenDays:-7}
+      Security__ManageTokenKey: ${Security__ManageTokenKey:-dev-only-manage-token-key-do-not-use-in-production-0123}
+      Jobs__Key: ${Jobs__Key:-dev-only-jobs-key-do-not-use-in-production-0123456789}
+      Cors__AllowedOrigins__0: ${Cors__AllowedOrigins__0:-http://localhost:3000}
+      App__PublicWebBaseUrl: ${App__PublicWebBaseUrl:-http://localhost:3000}
+      Email__Provider: ${Email__Provider:-Fake}
+      Brevo__ApiKey: ${Brevo__ApiKey:-}
+      Brevo__SenderEmail: ${Brevo__SenderEmail:-}
+      Brevo__SenderName: ${Brevo__SenderName:-Mawid}
+      Features__RunMigrationsOnStartup: ${Features__RunMigrationsOnStartup:-true}
+      Features__SeedDemoData: ${Features__SeedDemoData:-true}
+      Features__ExposeApiDocs: ${Features__ExposeApiDocs:-true}
+      Seed__DemoOwnerEmail: ${Seed__DemoOwnerEmail:-demo@mawid.app}
+      Seed__DemoOwnerPassword: ${Seed__DemoOwnerPassword:-Demo@12345}
+      RateLimiting__Enabled: ${RateLimiting__Enabled:-true}
+      Logging__WriteToFile: "false"   # containers log to stdout
+
+volumes:
+  mawid-sql:

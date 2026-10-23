@@ -6,6 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Development-only settings (dev secrets) never ship in a publish output or image. -->
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Mawid.Application\Mawid.Application.csproj" />
     <ProjectReference Include="..\Mawid.Infrastructure\Mawid.Infrastructure.csproj" />
   </ItemGroup>
