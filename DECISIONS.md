@@ -48,3 +48,12 @@ All decisions below are **approved by the owner**. Do not re-ask. Add anything y
 
 ## Assumptions made (Claude Code appends here)
 _One line each: decision — why._
+- Slugs must already be lowercase; uppercase input is rejected (`validation_failed`) instead of silently normalized — the spec regex is lowercase-only and silent rewriting would surprise the owner.
+- Public availability endpoints return empty days/slots for an inactive business (the page stays visible, booking returns `business_inactive`).
+- Owner manual bookings bypass min-notice/max-advance entirely, so a booking at a past time inside working hours is accepted (useful to log a walk-in after the fact); working hours, time off and conflicts are still enforced.
+- The guest manage token is verified (HMAC, no DB) before the appointment is loaded, so a wrong token yields `invalid_token` whether or not the appointment exists and reveals nothing about existence.
+- A replayed `Idempotency-Key` with `staffId = null` ("any") matches the original even if a specific staff member was assigned; service, start time and phone must match exactly.
+- When a booking would return `slot_taken` and an `Idempotency-Key` was sent, the key is re-checked first: a parallel twin request that just won the race is answered as a replay (200), not as a conflict.
+- Time-off creation/deletion pushes `SlotsChanged` for at most the first 62 dates of the range (the longest range clients query).
+- Outbox delivery is at-least-once: an immediate dispatch and a job run could in theory send the same message twice; claiming rows before sending would risk losing mail, which is worse.
+- `ICurrentBusinessAccessor` returns the tracked `Business` entity (not just the id) so services can use its time zone and slug without a second lookup.
