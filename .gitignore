@@ -1,0 +1,31 @@
+# Build output
+bin/
+obj/
+publish/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+coverage/
+
+# Secrets and local config (never commit)
+.env
+appsettings.Production.json
+*.pubxml.user
+
+# Runtime
+logs/
+*.log
+
+# Frontend (later phases)
+node_modules/
+.next/
+frontend/.env*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code local state
+.claude/
