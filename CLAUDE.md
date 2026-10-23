@@ -48,10 +48,10 @@ docker compose up --build        # API + SQL Server
 ```
 
 ## Backend Definition of Done
-- [ ] `dotnet build` and `dotnet test` green (unit + integration, including the 20-parallel double-booking test)
-- [ ] `docker compose up --build` from a clean clone starts SQL Server + API, migrates and seeds demo data
-- [ ] `scripts/smoke.ps1` and `scripts/smoke.sh` complete the full flow (register → business → service → staff → hours → availability → book → cancel)
-- [ ] `docs/openapi.json` generated and committed; CI fails if it is stale
-- [ ] `/health` never touches the database
-- [ ] README + 6 ADRs written (see `docs/spec/08-deployment-and-day0.md`)
-- [ ] `DECISIONS.md → Assumptions made` is up to date
+- [x] `dotnet build` and `dotnet test` green (unit + integration, including the 20-parallel double-booking test) — 331 tests; integration run on SQL Server LocalDB, 5 consecutive green runs, also from a fresh clone
+- [ ] `docker compose up --build` from a clean clone starts SQL Server + API, migrates and seeds demo data — **NOT VERIFIED: Docker was unavailable.** Files are written; the identical publish output was run in Production mode against LocalDB with the compose environment and works
+- [x] `scripts/smoke.ps1` and `scripts/smoke.sh` complete the full flow (register → business → service → staff → hours → availability → book → cancel) — both PASS against a local API
+- [x] `docs/openapi.json` generated and committed; CI fails if it is stale — regenerate gives no diff (the CI workflow itself has not run on GitHub yet)
+- [x] `/health` never touches the database — proven by a test with an unreachable database
+- [x] README + 6 ADRs written (see `docs/spec/08-deployment-and-day0.md`)
+- [x] `DECISIONS.md → Assumptions made` is up to date
