@@ -4,6 +4,7 @@ using Mawid.Api.Http;
 using Mawid.Api.Realtime;
 using Mawid.Application;
 using Mawid.Application.Abstractions;
+using Mawid.Application.Services;
 using Mawid.Infrastructure;
 using Mawid.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics;
@@ -71,6 +72,7 @@ builder.Services.AddSignalR(options =>
 });
 builder.Services.AddSingleton<IRealtimeNotifier, SignalRRealtimeNotifier>();
 
+builder.Services.AddSingleton(new JobOptions(TimeSpan.FromSeconds(configuration.GetValue("Jobs:BudgetSeconds", 25.0))));
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(configuration);
 builder.Services.AddMawidAuthentication();

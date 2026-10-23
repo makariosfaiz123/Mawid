@@ -62,10 +62,18 @@ public sealed class FakeEmailSender(TimeProvider clock, ILogger<FakeEmailSender>
     /// <summary>When set, sending to a matching recipient throws (lets tests exercise retries).</summary>
     public Func<string, bool>? FailWhen { get; set; }
 
+    /// <summary>Test hook awaited at the start of every send (lets a test hold a send in flight).</summary>
+    public Func<CancellationToken, Task>? OnSend { get; set; }
+
     public void Clear() => _sent.Clear();
 
-    public Task SendAsync(string to, string toName, string subject, string htmlBody, CancellationToken cancellationToken)
+    public async Task SendAsync(string to, string toName, string subject, string htmlBody, CancellationToken cancellationToken)
     {
+        if (OnSend is { } hook)
+        {
+            await hook(cancellationToken);
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         if (FailWhen?.Invoke(to) == true)
         {
@@ -74,6 +82,5 @@ public sealed class FakeEmailSender(TimeProvider clock, ILogger<FakeEmailSender>
 
         _sent.Enqueue(new SentEmail(to, toName, subject, htmlBody, clock.GetUtcNow().UtcDateTime));
         logger.LogInformation("Fake email to {To}: {Subject}", LogMask.Email(to), subject);
-        return Task.CompletedTask;
     }
 }

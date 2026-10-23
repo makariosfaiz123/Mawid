@@ -1,6 +1,7 @@
 using Mawid.Application.Abstractions;
 using Mawid.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Mawid.Application;
 
@@ -23,6 +24,9 @@ public static class DependencyInjection
         services.AddScoped<IOwnerAppointmentService, OwnerAppointmentService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.TryAddSingleton(new JobOptions());
+        services.AddSingleton<JobRunLock>();
+        services.AddScoped<IJobService, JobService>();
         return services;
     }
 }

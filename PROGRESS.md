@@ -2,7 +2,7 @@
 
 Claude Code: update this file as you work. Tick a step only when its **Done when** is true (build + tests green, committed).
 
-**Current status:** B7 done; next B8
+**Current status:** B8 done; next B9
 **Notes for next session:** _(write here what to know when resuming)_
 
 ## Day-0 spike (separate prompt, AFTER the backend runs locally and BEFORE the first deployment)
@@ -17,7 +17,7 @@ Claude Code: update this file as you work. Tick a step only when its **Done when
 - [x] **B5 Email** — `IEmailSender`, `BrevoEmailSender`, `FakeEmailSender`, ar/en templates (4 kinds), `EmailOutbox` + dispatcher. **Done when:** template tests pass and Fake sender captures mails in tests.
 - [x] **B6 API layer** — `Program.cs`, all controllers from `docs/spec/04-api.md`, ProblemDetails mapping, CORS, rate limiting, forwarded headers, Serilog, OpenAPI + Scalar, `/health`, `/health/ready`. **Done when:** Scalar lists every endpoint and manual calls work.
 - [x] **B7 SignalR** — `PublicHub`, `OwnerHub`, `IRealtimeNotifier`, JWT via `access_token` query. **Done when:** hub integration tests receive events.
-- [ ] **B8 Jobs** — `POST /internal/jobs/run` (reminders, outbox flush, purges), idempotent, bounded. **Done when:** jobs tests pass (run twice → one reminder).
+- [x] **B8 Jobs** — `POST /internal/jobs/run` (reminders, outbox flush, purges), idempotent, bounded. **Done when:** jobs tests pass (run twice → one reminder).
 - [ ] **B9 Seed** — idempotent demo data (`docs/spec/02-domain-and-schema.md` §Seed). **Done when:** fresh DB + start → demo business bookable.
 - [ ] **B10 Integration tests** — full list in `docs/spec/07-testing.md` §Integration, Testcontainers SQL Server. **Done when:** all green, concurrency test stable on 5 consecutive runs.
 - [ ] **B11 Docker** — `backend/Dockerfile`, `docker-compose.yml`, `.env.example`. **Done when:** `docker compose up --build` works from a clean clone.

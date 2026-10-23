@@ -1,4 +1,5 @@
 using Mawid.Infrastructure.Email;
+using Mawid.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,14 +18,18 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     private readonly Dictionary<string, string?> _settings;
 
-    private ApiFactory(Dictionary<string, string?> settings) => _settings = settings;
+    private ApiFactory(Dictionary<string, string?> settings, DateTimeOffset start)
+    {
+        _settings = settings;
+        Time = new FakeTimeProvider(start);
+    }
 
     /// <summary>Controls "now" for the whole app (bookings, tokens, jobs, rate-limit-independent logic).</summary>
-    public FakeTimeProvider Time { get; } = new(DateTimeOffset.UtcNow);
+    public FakeTimeProvider Time { get; }
 
     public FakeEmailSender Emails => Services.GetRequiredService<FakeEmailSender>();
 
-    public static async Task<ApiFactory> CreateAsync(Action<Dictionary<string, string?>>? configure = null, bool withDatabase = true)
+    public static async Task<ApiFactory> CreateAsync(Action<Dictionary<string, string?>>? configure = null, bool withDatabase = true, DateTimeOffset? start = null)
     {
         var settings = new Dictionary<string, string?>
         {
@@ -52,7 +57,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         }
 
         configure?.Invoke(settings);
-        return new ApiFactory(settings);
+        return new ApiFactory(settings, start ?? DateTimeOffset.UtcNow);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -71,4 +76,19 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     }
 
     public ApiClient CreateApiClient() => new(CreateClient());
+
+    /// <summary>A fixed, weekday-independent "now": Sunday 2026-11-01 08:00 in Cairo (UTC+2).</summary>
+    public static readonly DateTimeOffset SundayMorning = new(2026, 11, 1, 6, 0, 0, TimeSpan.Zero);
+
+    public async Task<T> QueryDbAsync<T>(Func<MawidDbContext, Task<T>> query)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await query(scope.ServiceProvider.GetRequiredService<MawidDbContext>());
+    }
+
+    public Task<ApiResult> RunJobsAsync(string? key = JobsKey)
+    {
+        var client = CreateApiClient();
+        return client.SendAsync(HttpMethod.Post, "/internal/jobs/run", null, key is null ? [] : [("X-Job-Key", key)]);
+    }
 }
