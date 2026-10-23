@@ -42,6 +42,7 @@ public static class DependencyInjection
                 }
             }));
 
+        services.AddScoped<DemoDataSeeder>();
         services.AddScoped<DatabaseInitializer>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IBusinessRepository, BusinessRepository>();

@@ -2,14 +2,16 @@ using Mawid.Application.Common;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Mawid.Infrastructure.Persistence;
 
-/// <summary>Applies migrations, ensures the Owner role exists and (later) seeds demo data, controlled by feature flags.</summary>
+/// <summary>Applies migrations, ensures the Owner role exists and seeds demo data, controlled by feature flags.</summary>
 public sealed class DatabaseInitializer(
     MawidDbContext db,
     RoleManager<IdentityRole<Guid>> roles,
+    IServiceProvider services,
     IConfiguration configuration,
     ILogger<DatabaseInitializer> logger)
 {
@@ -17,6 +19,12 @@ public sealed class DatabaseInitializer(
     {
         await MigrateAsync(cancellationToken);
         await EnsureRolesAsync();
+
+        if (configuration.GetValue("Features:SeedDemoData", false))
+        {
+            // Resolved lazily: the seeder needs the application services, which plain persistence setups do not register.
+            await services.GetRequiredService<DemoDataSeeder>().SeedAsync(cancellationToken);
+        }
     }
 
     private async Task MigrateAsync(CancellationToken cancellationToken)
