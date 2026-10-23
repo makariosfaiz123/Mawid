@@ -1,0 +1,123 @@
+name: Deploy backend
+
+# Manual only until the Day-0 spike has proven which deployment method the free host supports.
+# Every run builds, generates appsettings.Production.json from secrets (never committed) and publishes
+# a win-x64 package for IIS. `method` then chooses what happens to it:
+#   zip       - upload the package as a workflow artifact for manual upload (see scripts/publish.ps1)
+#   ftp       - upload through FTP/FTPS with the host's credentials
+#   webdeploy - Web Deploy (msdeploy) with the host's publish credentials   [untested until Day-0]
+on:
+  workflow_dispatch:
+    inputs:
+      method:
+        description: How to deliver the package
+        type: choice
+        options: [zip, ftp, webdeploy]
+        default: zip
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  package:
+    name: Build and package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - name: Publish (win-x64, framework-dependent, ReadyToRun)
+        run: >
+          dotnet publish backend/src/Mawid.Api/Mawid.Api.csproj -c Release
+          -r win-x64 --self-contained false -p:PublishReadyToRun=true
+          -p:ContinuousIntegrationBuild=true -o publish
+
+      - name: Generate appsettings.Production.json from secrets
+        env:
+          CONNECTION_STRING: ${{ secrets.PROD_CONNECTION_STRING }}
+          JWT_KEY: ${{ secrets.PROD_JWT_KEY }}
+          MANAGE_TOKEN_KEY: ${{ secrets.PROD_MANAGE_TOKEN_KEY }}
+          JOBS_KEY: ${{ secrets.JOBS_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_SENDER_EMAIL: ${{ secrets.BREVO_SENDER_EMAIL }}
+          CORS_ORIGIN: ${{ vars.WEB_ORIGIN }}
+          WEB_BASE_URL: ${{ vars.WEB_ORIGIN }}
+        run: |
+          for name in CONNECTION_STRING JWT_KEY MANAGE_TOKEN_KEY JOBS_KEY BREVO_API_KEY BREVO_SENDER_EMAIL CORS_ORIGIN; do
+            if [ -z "${!name}" ]; then echo "::error::Missing secret/variable for $name"; exit 1; fi
+          done
+          jq -n \
+            --arg cs "$CONNECTION_STRING" --arg jwt "$JWT_KEY" --arg manage "$MANAGE_TOKEN_KEY" --arg jobs "$JOBS_KEY" \
+            --arg brevoKey "$BREVO_API_KEY" --arg brevoSender "$BREVO_SENDER_EMAIL" \
+            --arg origin "$CORS_ORIGIN" --arg web "$WEB_BASE_URL" '
+            {
+              ConnectionStrings: { Default: $cs },
+              Jwt: { Key: $jwt },
+              Security: { ManageTokenKey: $manage },
+              Jobs: { Key: $jobs },
+              Cors: { AllowedOrigins: [ $origin ] },
+              App: { PublicWebBaseUrl: $web },
+              Email: { Provider: "Brevo" },
+              Brevo: { ApiKey: $brevoKey, SenderEmail: $brevoSender, SenderName: "Mawid" },
+              Features: { RunMigrationsOnStartup: true, SeedDemoData: false, ExposeApiDocs: true }
+            }' > publish/appsettings.Production.json
+
+      - name: Zip
+        run: cd publish && zip -qr ../mawid-api-win-x64.zip .
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: mawid-api-win-x64
+          path: mawid-api-win-x64.zip
+          retention-days: 7
+
+      - name: Deploy over FTP
+        if: ${{ inputs.method == 'ftp' }}
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ vars.FTP_SERVER_DIR }}
+          local-dir: publish/
+          protocol: ftps
+
+  webdeploy:
+    name: Web Deploy (experimental)
+    if: ${{ inputs.method == 'webdeploy' }}
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mawid-api-win-x64
+
+      - name: Unpack
+        shell: pwsh
+        run: Expand-Archive -Path mawid-api-win-x64.zip -DestinationPath publish
+
+      - name: Push with msdeploy
+        shell: pwsh
+        env:
+          WEBDEPLOY_SERVER_URL: ${{ secrets.WEBDEPLOY_SERVER_URL }}
+          WEBDEPLOY_SITE_NAME: ${{ secrets.WEBDEPLOY_SITE_NAME }}
+          WEBDEPLOY_USERNAME: ${{ secrets.WEBDEPLOY_USERNAME }}
+          WEBDEPLOY_PASSWORD: ${{ secrets.WEBDEPLOY_PASSWORD }}
+        run: |
+          $msdeploy = "${env:ProgramFiles}\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          if (-not (Test-Path $msdeploy)) { throw "msdeploy.exe not found on this runner; use the zip or ftp method." }
+          & $msdeploy -verb:sync `
+            -source:contentPath="$PWD\publish" `
+            -dest:"contentPath=$env:WEBDEPLOY_SITE_NAME,computerName=$env:WEBDEPLOY_SERVER_URL,userName=$env:WEBDEPLOY_USERNAME,password=$env:WEBDEPLOY_PASSWORD,authType=Basic" `
+            -enableRule:AppOffline -allowUntrusted
+          if ($LASTEXITCODE -ne 0) { throw "msdeploy failed with exit code $LASTEXITCODE" }

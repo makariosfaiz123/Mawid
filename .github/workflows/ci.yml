@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  backend:
+    name: Backend (build, test, OpenAPI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - name: Restore
+        run: dotnet restore backend/Mawid.sln
+
+      - name: Build (warnings are errors)
+        run: dotnet build backend/Mawid.sln -c Release --no-restore -p:ContinuousIntegrationBuild=true
+
+      # Integration tests start SQL Server 2022 with Testcontainers; Docker is available on ubuntu-latest.
+      # The OpenAPI export test also rewrites docs/openapi.json, checked in the next step.
+      - name: Test (unit + integration, with coverage)
+        run: >
+          dotnet test backend/Mawid.sln -c Release --no-build
+          --logger "trx;LogFileName=test-results.trx"
+          --results-directory "${{ github.workspace }}/TestResults"
+          --collect:"XPlat Code Coverage"
+
+      - name: OpenAPI document is up to date
+        run: |
+          git diff --exit-code docs/openapi.json || {
+            echo "::error::docs/openapi.json is stale. Run 'dotnet test backend/Mawid.sln' locally and commit the regenerated file."
+            exit 1
+          }
+
+      - name: Coverage summary (no gate)
+        if: always()
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:coverage -reporttypes:TextSummary
+          cat coverage/Summary.txt >> "$GITHUB_STEP_SUMMARY" || true
+          cat coverage/Summary.txt || true
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            TestResults/**/*.trx
+            coverage/Summary.txt
+          if-no-files-found: ignore
