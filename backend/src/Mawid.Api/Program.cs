@@ -64,7 +64,12 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddSingleton(new AppLinks(configuration["App:PublicWebBaseUrl"]!));
-builder.Services.AddSingleton<IRealtimeNotifier, NoOpRealtimeNotifier>();
+builder.Services.AddSignalR(options =>
+{
+    options.KeepAliveInterval = TimeSpan.FromSeconds(15);
+    options.EnableDetailedErrors = false;
+});
+builder.Services.AddSingleton<IRealtimeNotifier, SignalRRealtimeNotifier>();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(configuration);
@@ -120,6 +125,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Default negotiation: WebSockets, then Server-Sent Events, then Long Polling (apply Day-0 findings if the host blocks one).
+app.MapHub<PublicHub>("/hubs/public").RequireCors(CorsPolicies.Web);
+app.MapHub<OwnerHub>("/hubs/owner").RequireCors(CorsPolicies.Web);
 
 if (configuration.GetValue("Features:ExposeApiDocs", true))
 {
