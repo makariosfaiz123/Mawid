@@ -30,10 +30,10 @@ public sealed record UpdateBusinessRequest(
     string? Description,
     string? Phone,
     string? Address,
-    int MinNoticeMinutes,
-    int MaxAdvanceDays,
-    int CancellationCutoffMinutes,
-    bool IsActive);
+    int? MinNoticeMinutes,
+    int? MaxAdvanceDays,
+    int? CancellationCutoffMinutes,
+    bool? IsActive);
 
 public sealed record ServiceDto(
     Guid Id,
@@ -47,8 +47,8 @@ public sealed record ServiceDto(
 public sealed record UpsertServiceRequest(
     string? Name,
     string? Description,
-    int DurationMinutes,
-    decimal Price,
+    int? DurationMinutes,
+    decimal? Price,
     int? SortOrder,
     bool? IsActive);
 
@@ -69,7 +69,10 @@ public sealed record SetStaffServicesRequest(IReadOnlyList<Guid>? ServiceIds);
 /// <param name="End"><c>HH:mm</c>.</param>
 public sealed record WorkingIntervalDto(int DayOfWeek, string? Start, string? End);
 
-public sealed record ReplaceWorkingHoursRequest(IReadOnlyList<WorkingIntervalDto>? Intervals);
+/// <summary>Input form: the day is required (a missing value must not silently become Sunday).</summary>
+public sealed record WorkingIntervalRequest(int? DayOfWeek, string? Start, string? End);
+
+public sealed record ReplaceWorkingHoursRequest(IReadOnlyList<WorkingIntervalRequest>? Intervals);
 
 public sealed record WorkingHoursDto(IReadOnlyList<WorkingIntervalDto> Intervals);
 
@@ -91,7 +94,7 @@ public sealed record OwnerAppointmentDto(
     AppointmentServiceRefDto Service,
     PersonRefDto Staff,
     CustomerDto Customer,
-    decimal Price,
+    decimal? Price,
     AppointmentSource Source,
     string? Notes,
     string? CancellationReason,

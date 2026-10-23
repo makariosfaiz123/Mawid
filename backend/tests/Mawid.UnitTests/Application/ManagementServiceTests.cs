@@ -226,9 +226,9 @@ public sealed class ManagementServiceTests
 
         var saved = (await _app.StaffManagement.ReplaceWorkingHoursAsync(f.A.Id, new ReplaceWorkingHoursRequest(
         [
-            new WorkingIntervalDto(2, "15:00", "18:00"),
-            new WorkingIntervalDto(2, "09:00", "13:00"),
-            new WorkingIntervalDto(0, "10:00", "12:30"),
+            new WorkingIntervalRequest(2, "15:00", "18:00"),
+            new WorkingIntervalRequest(2, "09:00", "13:00"),
+            new WorkingIntervalRequest(0, "10:00", "12:30"),
         ]), default)).ShouldSucceed();
 
         saved.Intervals.Select(i => (i.DayOfWeek, i.Start, i.End)).ShouldBe(
@@ -263,7 +263,7 @@ public sealed class ManagementServiceTests
         var f = await _app.SeedAsync();
 
         var result = await _app.StaffManagement.ReplaceWorkingHoursAsync(
-            f.A.Id, new ReplaceWorkingHoursRequest([new WorkingIntervalDto(day, start, end)]), default);
+            f.A.Id, new ReplaceWorkingHoursRequest([new WorkingIntervalRequest(day, start, end)]), default);
 
         result.ShouldFailWith("validation_failed");
     }
@@ -274,14 +274,14 @@ public sealed class ManagementServiceTests
         var f = await _app.SeedAsync();
 
         var overlap = await _app.StaffManagement.ReplaceWorkingHoursAsync(f.A.Id, new ReplaceWorkingHoursRequest(
-            [new WorkingIntervalDto(1, "10:00", "12:00"), new WorkingIntervalDto(1, "11:45", "14:00")]), default);
+            [new WorkingIntervalRequest(1, "10:00", "12:00"), new WorkingIntervalRequest(1, "11:45", "14:00")]), default);
         var touching = await _app.StaffManagement.ReplaceWorkingHoursAsync(f.A.Id, new ReplaceWorkingHoursRequest(
-            [new WorkingIntervalDto(1, "10:00", "12:00"), new WorkingIntervalDto(1, "12:00", "14:00")]), default);
+            [new WorkingIntervalRequest(1, "10:00", "12:00"), new WorkingIntervalRequest(1, "12:00", "14:00")]), default);
         var five = await _app.StaffManagement.ReplaceWorkingHoursAsync(f.A.Id, new ReplaceWorkingHoursRequest(
         [
-            new WorkingIntervalDto(1, "08:00", "09:00"), new WorkingIntervalDto(1, "10:00", "11:00"),
-            new WorkingIntervalDto(1, "12:00", "13:00"), new WorkingIntervalDto(1, "14:00", "15:00"),
-            new WorkingIntervalDto(1, "16:00", "17:00"),
+            new WorkingIntervalRequest(1, "08:00", "09:00"), new WorkingIntervalRequest(1, "10:00", "11:00"),
+            new WorkingIntervalRequest(1, "12:00", "13:00"), new WorkingIntervalRequest(1, "14:00", "15:00"),
+            new WorkingIntervalRequest(1, "16:00", "17:00"),
         ]), default);
 
         overlap.ShouldFailWith("validation_failed");

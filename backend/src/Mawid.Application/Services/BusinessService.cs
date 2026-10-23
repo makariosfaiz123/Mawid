@@ -139,10 +139,10 @@ public sealed class BusinessService(
             Normalize(request.Description),
             Normalize(request.Phone),
             Normalize(request.Address),
-            request.MinNoticeMinutes,
-            request.MaxAdvanceDays,
-            request.CancellationCutoffMinutes,
-            request.IsActive);
+            request.MinNoticeMinutes!.Value,
+            request.MaxAdvanceDays!.Value,
+            request.CancellationCutoffMinutes!.Value,
+            request.IsActive!.Value);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return business.Value.ToDto();

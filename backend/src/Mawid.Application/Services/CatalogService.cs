@@ -58,8 +58,8 @@ public sealed class CatalogService(
             business.Value.Id,
             request.Name!.Trim(),
             Normalize(request.Description),
-            request.DurationMinutes,
-            request.Price,
+            request.DurationMinutes!.Value,
+            request.Price!.Value,
             sortOrder,
             clock.UtcNowSeconds());
         if (request.IsActive == false)
@@ -102,8 +102,8 @@ public sealed class CatalogService(
         service.Update(
             request.Name!.Trim(),
             Normalize(request.Description),
-            request.DurationMinutes,
-            request.Price,
+            request.DurationMinutes!.Value,
+            request.Price!.Value,
             request.SortOrder,
             isActive);
         await unitOfWork.SaveChangesAsync(cancellationToken);

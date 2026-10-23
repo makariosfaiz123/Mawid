@@ -191,7 +191,7 @@ public sealed class StaffManagementService(
         var hours = request.Intervals!
             .Select(i => WorkingHour.Create(
                 staff!.Id,
-                (DayOfWeek)i.DayOfWeek,
+                (DayOfWeek)i.DayOfWeek!.Value,
                 TimeOnly.ParseExact(i.Start!, "HH:mm"),
                 TimeOnly.ParseExact(i.End!, "HH:mm")))
             .ToList();

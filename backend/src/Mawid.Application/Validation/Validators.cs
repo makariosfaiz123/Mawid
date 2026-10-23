@@ -115,9 +115,10 @@ public sealed class UpdateBusinessRequestValidator : AbstractValidator<UpdateBus
         RuleFor(x => x.Description).MaximumLength(500);
         RuleFor(x => x.Phone).MaximumLength(20);
         RuleFor(x => x.Address).MaximumLength(200);
-        RuleFor(x => x.MinNoticeMinutes).InclusiveBetween(0, 10080);
-        RuleFor(x => x.MaxAdvanceDays).InclusiveBetween(1, 90);
-        RuleFor(x => x.CancellationCutoffMinutes).InclusiveBetween(0, 10080);
+        RuleFor(x => x.MinNoticeMinutes).NotNull().InclusiveBetween(0, 10080);
+        RuleFor(x => x.MaxAdvanceDays).NotNull().InclusiveBetween(1, 90);
+        RuleFor(x => x.CancellationCutoffMinutes).NotNull().InclusiveBetween(0, 10080);
+        RuleFor(x => x.IsActive).NotNull().WithMessage("isActive is required.");
     }
 }
 
@@ -132,12 +133,12 @@ public sealed class UpsertServiceRequestValidator : AbstractValidator<UpsertServ
         RuleFor(x => x.Description).MaximumLength(300);
 
         RuleFor(x => x.DurationMinutes)
-            .Must(Service.IsValidDuration)
+            .Must(d => d.HasValue && Service.IsValidDuration(d.Value))
             .WithMessage("Duration must be a multiple of 15 minutes between 15 and 480.");
 
         RuleFor(x => x.Price)
-            .InclusiveBetween(0m, 100000m)
-            .PrecisionScale(10, 2, false);
+            .Must(p => p.HasValue && p.Value is >= 0m and <= 100000m && decimal.Round(p.Value, 2) == p.Value)
+            .WithMessage("Price must be between 0 and 100000 with at most two decimals.");
     }
 }
 
@@ -173,7 +174,9 @@ public sealed class ReplaceWorkingHoursRequestValidator : AbstractValidator<Repl
         {
             RuleForEach(x => x.Intervals!).ChildRules(interval =>
             {
-                interval.RuleFor(i => i.DayOfWeek).InclusiveBetween(0, 6);
+                interval.RuleFor(i => i.DayOfWeek)
+                    .Must(d => d is >= 0 and <= 6)
+                    .WithMessage("dayOfWeek must be 0 (Sunday) to 6 (Saturday).");
                 interval.RuleFor(i => i.Start)
                     .Must(s => Rules.TryParseTime(s, out var t) && t.Minute % 15 == 0)
                     .WithMessage("Start must be HH:mm on a 15-minute boundary.");
@@ -201,7 +204,7 @@ public sealed class ReplaceWorkingHoursRequestValidator : AbstractValidator<Repl
                         continue;
                     }
 
-                    parsed.Add((interval.DayOfWeek, start, end, i));
+                    parsed.Add((interval.DayOfWeek ?? -1, start, end, i));
                 }
 
                 foreach (var day in parsed.GroupBy(p => p.Day))
