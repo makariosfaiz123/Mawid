@@ -1,0 +1,234 @@
+# Mawid (موعد) — online appointment booking
+
+[![CI](https://github.com/OWNER/mawid/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/mawid/actions/workflows/ci.yml)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-EF%20Core%2010-CC2927)
+![License](https://img.shields.io/badge/license-portfolio-lightgrey)
+
+Mawid gives every small business — salon, barber, clinic, tutoring centre, sports court — a public booking page where
+customers see only **free** times and book in seconds, and a dashboard where the owner manages services, staff,
+schedules and appointments. Double booking is prevented **by the database**, not by hope: two people can never hold the
+same staff time, even under perfect concurrency.
+
+> The backend is complete and tested. The Next.js frontend (Arabic-first, RTL) is built phase by phase on top of the
+> committed [`docs/openapi.json`](docs/openapi.json) contract.
+
+**Live demo:** _coming with the frontend phase_ · **API docs (Scalar):** `/docs` on the running API ·
+**Demo owner:** `demo@mawid.app` / `Demo@12345` (local demo data only)
+
+> Free-tier note: the production API runs on a free host that sleeps when idle. **The first request after a quiet
+> period can take ~30 seconds** while the server wakes up. A keep-alive workflow pings `/health` every 10 minutes, and
+> every client request that matters is idempotent so retries are safe.
+
+<!-- Screenshots / GIF placeholders (added in the frontend phase)
+![Booking flow](docs/media/booking.gif)
+![Owner dashboard](docs/media/dashboard.png)
+-->
+
+## Features
+
+- **Customers (no account):** pick service → staff or "any available" → day → time → details; confirmation email with a
+  signed link to view or cancel (until the cutoff, default 4 h before).
+- **Owners:** register, create one business (public page `/b/{slug}`), services (15–480 min in 15-min steps), staff with
+  weekly hours (breaks = several intervals), time off, manual phone/walk-in bookings, mark completed / no-show, cancel
+  with a reason, dashboard summary.
+- **Correctness first:** database-enforced no-double-booking, DST-safe time handling (UTC storage, business-local
+  display), per-phone limit (3 upcoming), idempotent booking retries, strict tenant isolation.
+- **Real time:** slots disappear for other viewers as they are taken; owners get live appointment events (SignalR).
+  Real time is an enhancement — every client works with REST alone.
+- **Sleep-proof operations:** no always-on worker. Reminders (24 h before), email delivery retries and purges run in an
+  idempotent endpoint triggered hourly by GitHub Actions.
+- **Bilingual:** Arabic (default) and English emails and error codes; the frontend localizes with RTL support.
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Backend | .NET 10, ASP.NET Core controllers, **Onion architecture**, EF Core 10 + **SQL Server** |
+| Auth | ASP.NET Core Identity + JWT (15 min) + rotating refresh tokens with reuse detection; HMAC guest links |
+| Validation / time | FluentValidation, NodaTime (time zones only) |
+| Real time / docs / logs | SignalR, built-in OpenAPI + Scalar, Serilog |
+| Email | Brevo HTTP API (fake sender in dev/tests), transactional **outbox** |
+| Tests | xUnit, Shouldly, NSubstitute, Testcontainers (SQL Server), `WebApplicationFactory` |
+| Infra | Docker Compose locally; MonsterASP.NET free plan (API + SQL Server), Vercel Hobby (frontend), GitHub Actions |
+
+Deliberately **not** used: MediatR, AutoMapper, FluentAssertions, MassTransit, Hangfire, Redis, Moq (licensing or
+"needs a process running 24/7"). See [`DECISIONS.md`](DECISIONS.md) and [`docs/adr/`](docs/adr).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Api["Mawid.Api (composition root)"]
+        C[Controllers] --- H[SignalR hubs]
+        C --- MW[Middleware: problem+json, rate limits, CORS]
+    end
+    subgraph App["Mawid.Application"]
+        S["Use-case services<br/>Booking · Availability · Owner · Auth · Jobs"]
+        P(["Ports: IEmailSender · IRealtimeNotifier ·<br/>IIdentityService · ITokenService · IManageTokenService"])
+    end
+    subgraph Dom["Mawid.Domain"]
+        E["Entities · SlotCalculator · value objects ·<br/>repository interfaces"]
+    end
+    subgraph Inf["Mawid.Infrastructure"]
+        EF[(EF Core / SQL Server)]
+        ID[Identity + JWT]
+        EM[Brevo / Fake email + outbox dispatcher]
+    end
+    Api --> App --> Dom
+    Inf --> App
+    Api --> Inf
+    EF -.implements.-> Dom
+```
+
+Dependencies point inward only; an architecture test fails the build if Domain or Application reference EF Core,
+ASP.NET Core or Infrastructure.
+
+```mermaid
+flowchart LR
+    B[Browser] --> V["Vercel (Next.js)"] --> A["API on MonsterASP.NET free<br/>ASP.NET Core in IIS + SQL Server"]
+    G[GitHub Actions cron] -- "/health every 10 min" --> A
+    G -- "POST /internal/jobs/run hourly" --> A
+    A -- HTTPS --> Br[Brevo email API]
+```
+
+### How double booking is prevented
+
+A booking of duration *D* inserts *D/15* rows into `AppointmentSlots`, whose primary key is
+`(StaffId, SlotStartUtc)`, in the **same** `SaveChanges` as the appointment and its email outbox row. A second booking
+touching any of those 15-minute cells violates the key and is rejected by the database. Cancelling deletes the rows.
+The availability calculator is a pure function (`SlotCalculator`) used both to show times and to re-check at booking time.
+
+### Data model
+
+```mermaid
+erDiagram
+    ApplicationUser ||--o| Business : owns
+    Business ||--o{ Service : offers
+    Business ||--o{ Staff : employs
+    Staff }o--o{ Service : "StaffServices"
+    Staff ||--o{ WorkingHour : "weekly intervals"
+    Staff ||--o{ TimeOff : "whole days"
+    Business ||--o{ Appointment : receives
+    Staff ||--o{ Appointment : "assigned to"
+    Service ||--o{ Appointment : "booked for"
+    Appointment ||--|{ AppointmentSlot : "occupies (PK StaffId+SlotStartUtc)"
+    Staff ||--o{ AppointmentSlot : "timeline cell"
+    ApplicationUser ||--o{ RefreshToken : holds
+    Appointment ||--o{ EmailOutbox : "notifies (no FK)"
+```
+
+## Run locally
+
+Requirements: Docker Desktop (give it **≥ 2 GB RAM** — the SQL Server image needs it).
+
+```bash
+docker compose up --build
+```
+
+This starts SQL Server and the API, applies the migrations and seeds the demo salon **صالون النخبة**
+(`/b/demo-salon`) with services, three staff members, hours, time off and sample appointments.
+Everything has a development-only default; copy [`.env.example`](.env.example) to `.env` only to change something.
+
+| What | Where |
+|---|---|
+| API | http://localhost:8080 |
+| API reference (Scalar) | http://localhost:8080/docs |
+| OpenAPI document | http://localhost:8080/openapi/v1.json |
+| Liveness (no database) | http://localhost:8080/health |
+| Demo owner | `demo@mawid.app` / `Demo@12345` |
+
+Try it end to end (PowerShell or bash) with the smoke script, which registers an owner, configures a business, books and
+cancels:
+
+```powershell
+./scripts/smoke.ps1 -ApiBaseUrl http://localhost:8080
+```
+```bash
+API_BASE_URL=http://localhost:8080 ./scripts/smoke.sh
+```
+
+### Without Docker for the API
+
+Run SQL Server any way you like (container, LocalDB, …), then:
+
+```bash
+export ConnectionStrings__Default="Server=localhost,1433;Database=Mawid;User Id=sa;Password=...;TrustServerCertificate=True;Encrypt=False"
+dotnet run --project backend/src/Mawid.Api      # Development environment: dev-only secrets from appsettings.Development.json
+```
+
+## Run the tests
+
+```bash
+dotnet build backend/Mawid.sln
+dotnet test  backend/Mawid.sln
+```
+
+- **Unit tests** (`Mawid.UnitTests`) need nothing: slot calculator incl. DST, phone normalization, validators, booking
+  rules with in-memory fakes, token logic, email templates, architecture rules.
+- **Integration tests** (`Mawid.IntegrationTests`) use a real SQL Server through **Testcontainers**
+  (`mcr.microsoft.com/mssql/server:2022-latest`), so Docker must be running. To use an existing server instead (for
+  example SQL Server LocalDB), set `MAWID_TEST_SQLSERVER` to a connection string *without* a database:
+
+  ```powershell
+  $env:MAWID_TEST_SQLSERVER = 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true'
+  ```
+  Each test class gets its own throwaway database; the 20-parallel double-booking test is part of the suite.
+- Running the integration tests also regenerates [`docs/openapi.json`](docs/openapi.json). CI fails if that file is stale:
+  re-run the tests and commit the result whenever you change the API.
+
+## Configuration
+
+Environment variables use `__` for nesting (`Jwt__Key`). The API validates configuration at startup and fails with a
+list of everything that is wrong. See [`.env.example`](.env.example) for every key; the important ones:
+
+| Key | Purpose |
+|---|---|
+| `ConnectionStrings__Default` | SQL Server |
+| `Jwt__Key`, `Security__ManageTokenKey`, `Jobs__Key` | secrets, ≥ 32 bytes each (never commit) |
+| `Cors__AllowedOrigins__0` | frontend origin |
+| `App__PublicWebBaseUrl` | base of the links in emails |
+| `Email__Provider` | `Fake` (default) or `Brevo` (+ `Brevo__ApiKey`, `Brevo__SenderEmail`) |
+| `Features__RunMigrationsOnStartup`, `Features__SeedDemoData`, `Features__ExposeApiDocs` | feature flags |
+
+**Production settings** are supplied through environment variables or a generated `appsettings.Production.json`
+(never committed — the `deploy-backend` workflow creates it from GitHub secrets). Rotating `Security__ManageTokenKey`
+invalidates every outstanding guest "manage my appointment" link.
+
+## Operations
+
+- `GET /health` — liveness, **never touches the database** (safe to ping every few minutes).
+- `GET /health/ready` — checks database connectivity (do not use for pinging; it wakes the database).
+- `POST /internal/jobs/run` (header `X-Job-Key`) — queues reminders, flushes the email outbox, purges old rows;
+  idempotent and bounded to 25 s. Called hourly by `.github/workflows/jobs.yml`.
+- GitHub notes: scheduled cron can be delayed by several minutes, and scheduled workflows in a public repository are
+  disabled after 60 days without repository activity (re-enable them or push a commit). An optional second pinger
+  (e.g. UptimeRobot) is a good backup.
+- Logs: console + `logs/mawid-.log` (7 days, 10 MB each); phone numbers and emails are masked, tokens and passwords never logged.
+
+## Project structure
+
+```
+mawid/
+├── CLAUDE.md  PROGRESS.md  DECISIONS.md  README.md
+├── docs/            spec/ (product & technical spec) · adr/ (6 decision records) · api-overview.md · openapi.json
+├── backend/
+│   ├── src/         Mawid.Domain · Mawid.Application · Mawid.Infrastructure · Mawid.Api
+│   ├── tests/       Mawid.UnitTests · Mawid.IntegrationTests
+│   └── Dockerfile
+├── scripts/         smoke.ps1 · smoke.sh · publish.ps1
+├── .github/workflows/  ci · keepalive · jobs · deploy-backend
+└── docker-compose.yml  .env.example
+```
+
+## API overview
+
+See [`docs/api-overview.md`](docs/api-overview.md) for the endpoint map, error codes and conventions, and the Scalar UI
+at `/docs` for the interactive reference.
+
+## Roadmap
+
+- [x] Backend: booking engine, owner management, auth, email outbox, jobs, SignalR, tests, CI
+- [ ] Day-0 hosting spike (prove the free host runs the design) and first deployment
+- [ ] Frontend phases F0–F6 (Next.js, Arabic/RTL, booking flow, owner dashboard, polish, ship)
+- [ ] Phase 2: payments/deposits (Paymob), staff logins, customer accounts, SMS/WhatsApp, recurring bookings, branches
