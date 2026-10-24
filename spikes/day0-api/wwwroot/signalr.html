@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mawid Day-0: SignalR transports</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    pre { background: #f4f4f5; padding: 1rem; border-radius: 8px; white-space: pre-wrap; }
+    .pass { color: #15803d; } .fail { color: #b91c1c; }
+    button { padding: .6rem 1rem; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>SignalR transports</h1>
+  <p>Connects to <code>/hubs/echo</code> four ways and shows which transport the <em>server</em> reports. Check #6 needs at least one to pass;
+     WebSockets is preferred, Server-Sent Events or Long Polling are accepted. Record the result in <code>docs/day0-results.md</code>.</p>
+  <button id="run">Run all</button>
+  <pre id="log">Press "Run all".</pre>
+
+  <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+  <script>
+    const log = document.getElementById('log');
+    const line = (cls, text) => { log.innerHTML += `<span class="${cls}">${text}</span>\n`; };
+
+    async function attempt(label, options) {
+      const connection = new signalR.HubConnectionBuilder().withUrl('/hubs/echo', options).build();
+      const started = performance.now();
+      try {
+        await connection.start();
+        const reply = await connection.invoke('Echo', 'hello from ' + label);
+        line('pass', `PASS  ${label}: server reports transport = ${reply.transport} (${Math.round(performance.now() - started)} ms)`);
+        await connection.stop();
+        return true;
+      } catch (e) {
+        line('fail', `FAIL  ${label}: ${e && e.message ? e.message : e}`);
+        try { await connection.stop(); } catch { /* ignore */ }
+        return false;
+      }
+    }
+
+    document.getElementById('run').onclick = async () => {
+      log.textContent = '';
+      if (!window.signalR) { line('fail', 'Could not load the SignalR client from the CDN (jsdelivr). Check your own internet connection.'); return; }
+      const T = signalR.HttpTransportType;
+      const results = [
+        await attempt('(a) default negotiation', {}),
+        await attempt('(b) forced WebSockets', { skipNegotiation: true, transport: T.WebSockets }),
+        await attempt('(c) Server-Sent Events only', { transport: T.ServerSentEvents }),
+        await attempt('(d) Long Polling only', { transport: T.LongPolling }),
+      ];
+      line('', '\nAt least one transport works: ' + results.some(Boolean) + '   (WebSockets works: ' + results[1] + ')');
+    };
+  </script>
+</body>
+</html>

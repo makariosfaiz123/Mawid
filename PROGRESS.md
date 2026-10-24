@@ -2,11 +2,11 @@
 
 Claude Code: update this file as you work. Tick a step only when its **Done when** is true (build + tests green, committed).
 
-**Current status:** backend B0–B15 built and tested; open items: run `docker compose up --build` once (B11), first green GitHub CI run (B13), then the Day-0 spike and the frontend phases.
+**Current status:** backend B0–B15 done (see open items); Day-0 spike ready for you to deploy; then frontend.
 **Notes for next session:** Integration tests ran on SQL Server LocalDB via `MAWID_TEST_SQLSERVER` (Docker missing); with Docker running, just `dotnet test` (Testcontainers). Next: Day-0 spike, then frontend F0 using `docs/openapi.json`.
 
 ## Day-0 spike (separate prompt, AFTER the backend runs locally and BEFORE the first deployment)
-- [ ] D0 — Throwaway API in `spikes/day0-api/` + `docs/day0-results.md` template (spec: `docs/spec/08-deployment-and-day0.md`). **Done when:** it runs locally in Docker and the user has deployed it to MonsterASP and filled the results.
+- [ ] D0 — Throwaway API in `spikes/day0-api/` + `docs/day0-results.md` template (spec: `docs/spec/08-deployment-and-day0.md`). **Done when:** it runs locally in Docker and the user has deployed it to MonsterASP and filled the results. **STATUS:** spike built and verified locally (all endpoints, `check.ps1`, SignalR page in a browser: WebSockets, SSE and Long Polling all PASS locally; publish command checked). Docker run of the spike is unverified (no Docker). **Open: you deploy it to MonsterASP and fill `docs/day0-results.md`.**
 
 ## Backend (one autonomous run, B0 → B15)
 - [x] **B0 Bootstrap** — `git init`, folders, `.gitignore`, `.editorconfig`, `global.json` (SDK 10), `Directory.Build.props`, `Directory.Packages.props` (central package management), 4 src projects + 2 test projects with the reference graph from `CLAUDE.md`, architecture test. **Done when:** empty solution builds, architecture test passes.
