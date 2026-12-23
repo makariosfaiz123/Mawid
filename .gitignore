@@ -32,3 +32,6 @@ Thumbs.db
 
 # Publish packages
 mawid-api-win-x64.zip
+
+# Day-0 spike build outputs
+spikes/day0-api/publish-x86/

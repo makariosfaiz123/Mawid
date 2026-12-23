@@ -18,7 +18,7 @@ Status: `PASS` · `FAIL` · `TODO` (not tested yet) · `N/A`.
 | 1 | API deploys and `/health` answers on `https://<name>.runasp.net` | yes | PASS | HTTP 200 `ok` |
 | 2 | HTTPS works for the API (after the support ticket if needed) | yes | PASS | served over https; plain http answers 307 to https. ticket opened: unknown · activated: yes |
 | 3 | `/db`: EF migration succeeds on the host's SQL Server | yes | PASS | SQL Server 2025 (RTM-CU11, 17.0.5065.9) **Express Edition**, Windows Server 2025; compatibility level **170**; migration `Day0Init` applied, insert ok (1.6 s). The first attempt failed with `Login failed` because of a wrong password in the host's settings file; setting `ConnectionStrings__Default` as a panel environment variable (Local access string) fixed it. |
-| 4 | Outbound HTTPS to Brevo sends an email | yes | TODO | General outbound HTTPS works (`/outbound` → example.com 200 in ~150 ms). `Brevo__ApiKey` / `Brevo__SenderEmail` are **not configured** on the host (`/email-test` answers "not configured"), so no email was sent. |
+| 4 | Outbound HTTPS sends an email | yes | PASS | Brevo was blocked (manual account review wants an own domain, site and privacy policy) and SMTP2GO refuses Gmail sign-ups, so the sender uses the Gmail API (`Email:Provider=Gmail`, see DECISIONS.md). `POST /email-test-gmail` on the host returned 200 in ~0.8 s and the message landed in the inbox (2026-12-23). OAuth app is published to production so the refresh token does not expire after 7 days. |
 | 5 | `/cors` works from `http://localhost:3000` **and** from a Vercel origin | yes | TODO | `http://localhost:3000`: PASS (`Access-Control-Allow-Origin` echoed). Vercel origin: not tested (no Vercel site yet; the host's allowed list contains only localhost). |
 | 6 | SignalR transport reached | no | PASS | default negotiation chose **WebSockets** · WebSockets: PASS · SSE: PASS · Long Polling: PASS (all four tests of `signalr.html` passed from a real browser) |
 | 7 | Deploy from GitHub Actions (Web Deploy/FTP) | no | TODO | the spike was uploaded manually (FTP script `upload.ps1`); the Actions workflow has not run (no GitHub remote yet) |
@@ -34,7 +34,7 @@ How could settings be supplied on this host? (This decides how `deploy-backend.y
 
 - Environment variables from the control panel: **works** (Website → Scripting → Environment variables, then Restart application; a panel variable overrides the settings file, and `ConnectionStrings__Default` fixed the database login)
 - `appsettings.Production.json` next to the DLL: **works** (before the fix, CORS origins and the database connection came from a settings file on the host: the panel's variable list was empty; the exact file name was not confirmed)
-- Notes: use panel environment variables for secrets (connection string, JWT/manage-token/jobs keys, Brevo key): they are not stored in deployed files and override the file. Use the **Local** connection string for a site hosted on MonsterASP (the Remote one is for outside connections). Repeated logins with a wrong password can get the site's IP blocked, so fix credentials before retrying.
+- Notes: use panel environment variables for secrets (connection string, JWT/manage-token/jobs keys, Gmail OAuth client id/secret/refresh token): they are not stored in deployed files and override the file. Use the **Local** connection string for a site hosted on MonsterASP (the Remote one is for outside connections). Repeated logins with a wrong password can get the site's IP blocked, so fix credentials before retrying.
 
 ## Other findings
 
@@ -49,5 +49,5 @@ Anything that changes the design — copy each into `DECISIONS.md → Assumption
 
 **Rule:** checks 1–5, 8 and 10 must pass to stay on MonsterASP.NET.
 
-- Outcome: TODO — checks 1, 2, 3, 8 and 10 pass; 4 (Brevo not configured on the host yet) and the Vercel half of 5 are still open. No reason to leave MonsterASP.NET so far.
+- Outcome: TODO — checks 1, 2, 3, 6, 8 and 10 pass; 4 (Gmail API) also passes; the Vercel half of 5, 7 and 9 are still open. No reason to leave MonsterASP.NET so far.
 - Reason:

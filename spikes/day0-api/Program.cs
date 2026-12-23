@@ -35,7 +35,26 @@ app.UseCors("spike");
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.MapGet("/", () => Results.Json(new
+// Public pages: Google's OAuth consent screen needs a home page and a privacy policy link.
+const string PageStyle = "<style>body{font-family:system-ui,sans-serif;max-width:42rem;margin:3rem auto;padding:0 1rem;line-height:1.6;color:#222}</style>";
+app.MapGet("/", () => Results.Content(
+    "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Mawid</title>" + PageStyle + "</head><body>"
+    + "<h1>Mawid (موعد)</h1>"
+    + "<p>Mawid is an online appointment-booking platform for small businesses such as salons, barbers, clinics, tutoring centers and sports courts. "
+    + "Customers book a time slot online and receive a confirmation and reminder email.</p>"
+    + "<p>This is a portfolio project. <a href=\"/privacy\">Privacy policy</a></p></body></html>", "text/html; charset=utf-8"));
+
+app.MapGet("/privacy", () => Results.Content(
+    "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Mawid privacy policy</title>" + PageStyle + "</head><body>"
+    + "<h1>Mawid privacy policy</h1>"
+    + "<p><strong>What we collect.</strong> When you book an appointment we store your name, phone number and email address, and the booking details (service, staff member, time).</p>"
+    + "<p><strong>Why.</strong> Only to create and manage your booking and to send you a confirmation, reminder or cancellation email. We use the Gmail API with the send-only permission to deliver those emails; we do not read any mailbox.</p>"
+    + "<p><strong>Sharing.</strong> We do not sell or share your data with third parties, except the email delivery service needed to send your messages.</p>"
+    + "<p><strong>Retention and deletion.</strong> You can cancel a booking at any time through the link in your email. To have your data deleted, write to the contact address on this site's operator.</p>"
+    + "<p><strong>Security.</strong> Data is stored in a password-protected database and transmitted over HTTPS.</p>"
+    + "<p><a href=\"/\">Back</a></p></body></html>", "text/html; charset=utf-8"));
+
+app.MapGet("/spike", () => Results.Json(new
 {
     spike = "mawid-day0",
     endpoints = new[] { "GET /health", "GET /diag", "GET /db", "GET /cors", "GET /outbound", "POST /email-test?to=you@example.com", "POST /email-test-gmail", "GET /signalr.html", "WS /hubs/echo" },
