@@ -14,7 +14,7 @@ same staff time, even under perfect concurrency.
 > committed [`docs/openapi.json`](docs/openapi.json) contract.
 
 **Live demo:** _coming with the frontend phase_ · **API docs (Scalar):** `/docs` on the running API ·
-**Demo owner:** `demo@mawid.app` / `Demo@12345` (local demo data only)
+**Demo owner:** `demo@mawid.app` / `Demo@12345` (public demo data; anyone can change it)
 
 > Free-tier note: the production API runs on a free host that sleeps when idle. **The first request after a quiet
 > period can take ~30 seconds** while the server wakes up. A keep-alive workflow pings `/health` every 10 minutes, and
@@ -48,7 +48,7 @@ same staff time, even under perfect concurrency.
 | Auth | ASP.NET Core Identity + JWT (15 min) + rotating refresh tokens with reuse detection; HMAC guest links |
 | Validation / time | FluentValidation, NodaTime (time zones only) |
 | Real time / docs / logs | SignalR, built-in OpenAPI + Scalar, Serilog |
-| Email | Brevo HTTP API (fake sender in dev/tests), transactional **outbox** |
+| Email | Gmail API or Brevo HTTP API (fake sender in dev/tests), transactional **outbox** |
 | Tests | xUnit, Shouldly, NSubstitute, Testcontainers (SQL Server), `WebApplicationFactory` |
 | Infra | Docker Compose locally; MonsterASP.NET free plan (API + SQL Server), Vercel Hobby (frontend), GitHub Actions |
 
@@ -73,7 +73,7 @@ flowchart LR
     subgraph Inf["Mawid.Infrastructure"]
         EF[(EF Core / SQL Server)]
         ID[Identity + JWT]
-        EM[Brevo / Fake email + outbox dispatcher]
+        EM[Gmail / Brevo / Fake email + outbox dispatcher]
     end
     Api --> App --> Dom
     Inf --> App
@@ -89,7 +89,7 @@ flowchart LR
     B[Browser] --> V["Vercel (Next.js)"] --> A["API on MonsterASP.NET free<br/>ASP.NET Core in IIS + SQL Server"]
     G[GitHub Actions cron] -- "/health every 10 min" --> A
     G -- "POST /internal/jobs/run hourly" --> A
-    A -- HTTPS --> Br[Brevo email API]
+    A -- HTTPS --> Br[Gmail or Brevo email API]
 ```
 
 ### How double booking is prevented
@@ -188,11 +188,13 @@ list of everything that is wrong. See [`.env.example`](.env.example) for every k
 | `Jwt__Key`, `Security__ManageTokenKey`, `Jobs__Key` | secrets, ≥ 32 bytes each (never commit) |
 | `Cors__AllowedOrigins__0` | frontend origin |
 | `App__PublicWebBaseUrl` | base of the links in emails |
-| `Email__Provider` | `Fake` (default) or `Brevo` (+ `Brevo__ApiKey`, `Brevo__SenderEmail`) |
+| `Email__Provider` | `Fake` (default), `Gmail` (+ `Gmail__ClientId`, `Gmail__ClientSecret`, `Gmail__RefreshToken`, `Gmail__SenderEmail`) or `Brevo` (+ `Brevo__ApiKey`, `Brevo__SenderEmail`) |
 | `Features__RunMigrationsOnStartup`, `Features__SeedDemoData`, `Features__ExposeApiDocs` | feature flags |
+| `Features__TrustForwardedHeaders` | `false` by default; turn on only behind a proxy that overwrites `X-Forwarded-*` |
 
-**Production settings** are supplied through environment variables or a generated `appsettings.Production.json`
-(never committed — the `deploy-backend` workflow creates it from GitHub secrets). Rotating `Security__ManageTokenKey`
+**Production settings:** secrets are set only as environment variables in the host's panel. The `deploy-backend` workflow
+ships an `appsettings.Production.json` with public values only (`scripts/write-production-settings.ps1`), and environment
+variables override it. Rotating `Security__ManageTokenKey`
 invalidates every outstanding guest "manage my appointment" link.
 
 ## Operations
@@ -216,7 +218,7 @@ mawid/
 │   ├── src/         Mawid.Domain · Mawid.Application · Mawid.Infrastructure · Mawid.Api
 │   ├── tests/       Mawid.UnitTests · Mawid.IntegrationTests
 │   └── Dockerfile
-├── scripts/         smoke.ps1 · smoke.sh · publish.ps1
+├── scripts/         smoke.ps1 · smoke.sh · publish.ps1 · write-production-settings.ps1
 ├── .github/workflows/  ci · keepalive · jobs · deploy-backend
 └── docker-compose.yml  .env.example
 ```

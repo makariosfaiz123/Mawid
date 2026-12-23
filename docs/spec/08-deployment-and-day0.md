@@ -17,13 +17,13 @@ API ──HTTPS──> Brevo (email)
 MonsterASP free plan facts to respect (from their official free-hosting page, Oct 2026): 1 website, 5 GB storage, 256 MB dedicated RAM, 1 database of 1 GB (SQL Server 2025), free `*.runasp.net` subdomain only, **cannot send email**, HTTPS enabled by support ticket, manual GitHub pull/publish (auto-deploy on push is paid), intended for testing/learning with no guarantees. Their forum also states they may take measures against inactive free sites/databases, and runasp.net was once blocked by Google — hence the keep-alive ping and the demo video in the README. Everything about the app must tolerate these limits, and the limits must be re-checked in Day-0 because free plans change.
 
 ### Publishing the API for IIS
-`dotnet publish backend/src/Mawid.Api -c Release -r win-x64 --self-contained false -p:PublishReadyToRun=true -o publish`. Config is supplied by a generated `appsettings.Production.json` (from GitHub secrets in CI, or by hand) — never committed. Apply Day-0 findings on how environment variables/config are best delivered on that host.
+`dotnet publish backend/src/Mawid.Api -c Release -r win-x64 --self-contained false -p:PublishReadyToRun=true -o publish`. Secrets are supplied only through the host panel's environment variables; the package carries an `appsettings.Production.json` with public values, written by `scripts/write-production-settings.ps1`.
 
 ## GitHub Actions
 - **`ci.yml`** — on push/PR: setup .NET (from `global.json`), restore, build `-c Release` with `ContinuousIntegrationBuild=true`, test with Testcontainers (Docker available on `ubuntu-latest`), regenerate `docs/openapi.json` and fail on `git diff --exit-code docs/openapi.json`, upload test results. A frontend job (lint, typecheck, build) is added in F0.
 - **`keepalive.yml`** — `schedule: '*/10 * * * *'` + `workflow_dispatch`; runs only if repository variable `API_BASE_URL` is set; `curl -fsS --retry 3 --retry-delay 10 --max-time 90 "$API_BASE_URL/health"`.
 - **`jobs.yml`** — `schedule: '7 * * * *'` + `workflow_dispatch`; `curl -fsS -X POST --max-time 120 -H "X-Job-Key: $JOBS_KEY" "$API_BASE_URL/internal/jobs/run"`; secret `JOBS_KEY`.
-- **`deploy-backend.yml`** — `workflow_dispatch` only until Day-0 proves the method. Builds, generates `appsettings.Production.json` from secrets, publishes, and deploys using the method found in Day-0 (Web Deploy with the host's publish credentials, FTP/SFTP, or a zip for manual upload via `scripts/publish.ps1`). Secrets are named in `MANUAL-STEPS.md`.
+- **`deploy-backend.yml`** — `workflow_dispatch` only. Publishes, writes the non-secret production settings, pushes with Web Deploy and checks `/health` and `/health/ready`. Secret: `WEBDEPLOY_PASSWORD`; steps in `MANUAL-STEPS.md` §8.
 
 ## Day-0 spike (do this after the backend works locally and before the first deployment)
 Goal: prove the free host can run what we designed, in about an hour, before the first deployment. The backend is host-agnostic (Docker + SQL Server), so a failed check changes the hosting plan, not the code architecture.

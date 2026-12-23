@@ -37,11 +37,11 @@ Runtime config for the API project (low RAM host): `ServerGarbageCollector=false
 - **Validation:** FluentValidation validators in Application, invoked at the start of each service method (no MVC auto-validation magic); failures become `validation_failed`.
 - **Rate limiting:** built-in middleware; policies in `docs/spec/04-api.md`; configurable (`RateLimiting__*`) so tests can relax or tighten them.
 - **CORS:** origins from `Cors__AllowedOrigins__N`; allow any header and method; no credentials.
-- **Forwarded headers:** `X-Forwarded-For/Proto` honored (clear known proxies) so rate limiting sees the client IP behind the host's proxy.
+- **Forwarded headers:** ignored by default, because the production host gives the real client IP directly and passes client-sent `X-Forwarded-*` headers through (they could be spoofed to dodge rate limits). `Features__TrustForwardedHeaders=true` honours them (known proxies cleared) behind a proxy that overwrites them.
 - **HTTPS:** the host terminates TLS; `UseHttpsRedirection` is disabled by default, enabled by `Features__HttpsRedirection=true`.
 - **Logging:** Serilog to console + rolling file `logs/mawid-.log` (7 days, 10 MB cap, failure to write must never crash the app). Request logging at Information. **Never log** tokens, passwords, full phone numbers, or emails (mask: `+20101****678`, `a***@gmail.com`).
 - **Versioning:** URL prefix `/api/v1`; no versioning library.
-- **Middleware order:** Serilog request logging → ForwardedHeaders → ExceptionHandler → (HttpsRedirection) → CORS → RateLimiter → Authentication → Authorization → endpoints.
+- **Middleware order:** Serilog request logging → (ForwardedHeaders) → ExceptionHandler → (HttpsRedirection) → CORS → RateLimiter → Authentication → Authorization → endpoints.
 
 ## Configuration keys (environment variables use `__`)
 | Key | Purpose | Dev default |

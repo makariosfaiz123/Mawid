@@ -4,9 +4,9 @@
 
 .DESCRIPTION
   Produces a win-x64, framework-dependent, ReadyToRun package in ./publish and ./mawid-api-win-x64.zip.
-  appsettings.Development.json is never included. The package does NOT contain production settings:
-  create appsettings.Production.json next to Mawid.Api.dll on the host (see README, "Production settings").
-  Never commit that file.
+  appsettings.Development.json is never included. The package contains no secrets and no production settings: set them as
+  environment variables in the host's panel (see README, "Production settings"). The deploy-backend workflow is the normal
+  way to deploy; this script is the manual fallback.
 
 .EXAMPLE
   ./scripts/publish.ps1
@@ -36,4 +36,4 @@ if (Test-Path (Join-Path $Output 'appsettings.Production.json')) {
 Compress-Archive -Path (Join-Path $Output '*') -DestinationPath $zip -CompressionLevel Optimal
 $sizeMb = [math]::Round((Get-Item $zip).Length / 1MB, 1)
 Write-Host "Package ready: $zip ($sizeMb MB)" -ForegroundColor Green
-Write-Host 'Next: upload it to the host and add appsettings.Production.json there (never commit that file).'
+Write-Host "Next: upload it to the host and set the production settings as environment variables in the host's panel."
