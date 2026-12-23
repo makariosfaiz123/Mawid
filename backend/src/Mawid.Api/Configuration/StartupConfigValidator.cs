@@ -42,9 +42,19 @@ public static class StartupConfigValidator
                 problems.Add("Brevo:SenderEmail is required when Email:Provider=Brevo.");
             }
         }
+        else if (provider.Equals("Gmail", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var key in new[] { "ClientId", "ClientSecret", "RefreshToken", "SenderEmail" })
+            {
+                if (string.IsNullOrWhiteSpace(configuration[$"Gmail:{key}"]))
+                {
+                    problems.Add($"Gmail:{key} is required when Email:Provider=Gmail.");
+                }
+            }
+        }
         else if (!provider.Equals("Fake", StringComparison.OrdinalIgnoreCase))
         {
-            problems.Add($"Email:Provider must be 'Brevo' or 'Fake' (was '{provider}').");
+            problems.Add($"Email:Provider must be 'Brevo', 'Gmail' or 'Fake' (was '{provider}').");
         }
 
         foreach (var origin in configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])

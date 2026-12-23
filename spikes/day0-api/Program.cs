@@ -38,7 +38,7 @@ app.UseStaticFiles();
 app.MapGet("/", () => Results.Json(new
 {
     spike = "mawid-day0",
-    endpoints = new[] { "GET /health", "GET /diag", "GET /db", "GET /cors", "GET /outbound", "POST /email-test?to=you@example.com", "GET /signalr.html", "WS /hubs/echo" },
+    endpoints = new[] { "GET /health", "GET /diag", "GET /db", "GET /cors", "GET /outbound", "POST /email-test?to=you@example.com", "POST /email-test-gmail", "GET /signalr.html", "WS /hubs/echo" },
 }));
 
 // 1. Alive without any dependency.
@@ -199,6 +199,67 @@ app.MapPost("/email-test", async (string? to, IHttpClientFactory factory, IConfi
         return Results.Json(
             new { ok = response.IsSuccessStatusCode, status = (int)response.StatusCode, body = body.Length > 300 ? body[..300] : body, elapsedMs = watch.ElapsedMilliseconds },
             statusCode: response.IsSuccessStatusCode ? 200 : 502);
+    }
+    catch (Exception ex)
+    {
+        return Results.Json(new { ok = false, error = ex.GetType().Name, message = ex.GetBaseException().Message, elapsedMs = watch.ElapsedMilliseconds }, statusCode: 502);
+    }
+});
+
+// 4b. One email through the Gmail API (Gmail__ClientId, Gmail__ClientSecret, Gmail__RefreshToken, Gmail__SenderEmail).
+// Public endpoint, so it only ever sends to the owner's own address (Gmail:SenderEmail), never to a caller-chosen one.
+app.MapPost("/email-test-gmail", async (IHttpClientFactory factory, IConfiguration config, CancellationToken ct) =>
+{
+    var clientId = config["Gmail:ClientId"];
+    var clientSecret = config["Gmail:ClientSecret"];
+    var refreshToken = config["Gmail:RefreshToken"];
+    var sender = config["Gmail:SenderEmail"];
+    if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret)
+        || string.IsNullOrWhiteSpace(refreshToken) || string.IsNullOrWhiteSpace(sender))
+    {
+        return Results.Json(new { ok = false, error = "Gmail__ClientId, Gmail__ClientSecret, Gmail__RefreshToken and Gmail__SenderEmail are not all configured" }, statusCode: 500);
+    }
+
+    static string Cut(string text) => text.Length > 300 ? text[..300] : text;
+    var watch = Stopwatch.StartNew();
+    try
+    {
+        var http = factory.CreateClient();
+        using var tokenRequest = new HttpRequestMessage(HttpMethod.Post, "https://oauth2.googleapis.com/token")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["client_id"] = clientId,
+                ["client_secret"] = clientSecret,
+                ["refresh_token"] = refreshToken,
+                ["grant_type"] = "refresh_token",
+            }),
+        };
+        using var tokenResponse = await http.SendAsync(tokenRequest, ct);
+        var tokenBody = await tokenResponse.Content.ReadAsStringAsync(ct);
+        if (!tokenResponse.IsSuccessStatusCode)
+        {
+            return Results.Json(new { ok = false, stage = "token", status = (int)tokenResponse.StatusCode, body = Cut(tokenBody), elapsedMs = watch.ElapsedMilliseconds }, statusCode: 502);
+        }
+
+        using var tokenJson = System.Text.Json.JsonDocument.Parse(tokenBody);
+        var accessToken = tokenJson.RootElement.GetProperty("access_token").GetString();
+
+        var mime = $"From: Mawid Day-0 <{sender}>\r\nTo: {sender}\r\nSubject: Mawid Day-0 spike: Gmail API works\r\n"
+            + "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n"
+            + $"If you read this, outbound HTTPS to the Gmail API works from the host. Sent {DateTime.UtcNow:O}.\r\n";
+        var raw = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(mime)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+        using var sendRequest = new HttpRequestMessage(HttpMethod.Post, "https://gmail.googleapis.com/gmail/v1/users/me/messages/send")
+        {
+            Content = JsonContent.Create(new { raw }),
+        };
+        sendRequest.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", accessToken);
+        using var sendResponse = await http.SendAsync(sendRequest, ct);
+        var sendBody = await sendResponse.Content.ReadAsStringAsync(ct);
+        return Results.Json(
+            new { ok = sendResponse.IsSuccessStatusCode, stage = "send", status = (int)sendResponse.StatusCode, body = Cut(sendBody), elapsedMs = watch.ElapsedMilliseconds },
+            statusCode: sendResponse.IsSuccessStatusCode ? 200 : 502);
     }
     catch (Exception ex)
     {

@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Http.Resilience;
 
 namespace Mawid.Infrastructure;
 
@@ -54,7 +55,7 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>Email: Brevo HTTP API when <c>Email:Provider=Brevo</c>, otherwise the in-memory fake sender.</summary>
+    /// <summary>Email: Brevo HTTP API (<c>Brevo</c>), the owner's Gmail through the Gmail API (<c>Gmail</c>), otherwise the in-memory fake sender.</summary>
     public static IServiceCollection AddEmail(this IServiceCollection services, IConfiguration configuration)
     {
         services.TryAddSingleton(TimeProvider.System);
@@ -62,21 +63,27 @@ public static class DependencyInjection
         services.AddSingleton<IEmailTemplateRenderer, EmailTemplateRenderer>();
         services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();
 
-        if (string.Equals(configuration["Email:Provider"], "Brevo", StringComparison.OrdinalIgnoreCase))
+        var provider = configuration["Email:Provider"];
+        if (string.Equals(provider, "Brevo", StringComparison.OrdinalIgnoreCase))
         {
             services.AddHttpClient<IEmailSender, BrevoEmailSender>(client =>
                 {
                     client.BaseAddress = new Uri("https://api.brevo.com/");
                     client.Timeout = Timeout.InfiniteTimeSpan; // the resilience handler enforces the timeouts
                 })
-                .AddStandardResilienceHandler(options =>
+                .AddStandardResilienceHandler(ConfigureEmailResilience);
+        }
+        else if (string.Equals(provider, "Gmail", StringComparison.OrdinalIgnoreCase))
+        {
+            services.Configure<GmailOptions>(configuration.GetSection(GmailOptions.SectionName));
+            services.AddSingleton<GmailAccessTokenProvider>();
+            services.AddHttpClient(GmailAccessTokenProvider.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(15));
+            services.AddHttpClient<IEmailSender, GmailEmailSender>(client =>
                 {
-                    // The host is slow and limited: short attempts, one retry on transient failures.
-                    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(10);
-                    options.Retry.MaxRetryAttempts = 1;
-                    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(25);
-                    options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(30);
-                });
+                    client.BaseAddress = new Uri("https://gmail.googleapis.com/");
+                    client.Timeout = Timeout.InfiniteTimeSpan; // the resilience handler enforces the timeouts
+                })
+                .AddStandardResilienceHandler(ConfigureEmailResilience);
         }
         else
         {
@@ -85,6 +92,15 @@ public static class DependencyInjection
         }
 
         return services;
+    }
+
+    private static void ConfigureEmailResilience(HttpStandardResilienceOptions options)
+    {
+        // The host is slow and limited: short attempts, one retry on transient failures.
+        options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(10);
+        options.Retry.MaxRetryAttempts = 1;
+        options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(25);
+        options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(30);
     }
 
     public static IServiceCollection AddIdentityAndTokens(this IServiceCollection services, IConfiguration configuration)
