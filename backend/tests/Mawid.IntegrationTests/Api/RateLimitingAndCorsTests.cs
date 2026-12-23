@@ -4,8 +4,13 @@ namespace Mawid.IntegrationTests.Api;
 
 public sealed class RateLimitingTests
 {
-    private static Task<ApiFactory> TinyLimitsAsync() => ApiFactory.CreateAsync(c =>
+    private static Task<ApiFactory> TinyLimitsAsync(bool trustForwardedHeaders = false) => ApiFactory.CreateAsync(c =>
     {
+        if (trustForwardedHeaders)
+        {
+            c["Features:TrustForwardedHeaders"] = "true";
+        }
+
         c["RateLimiting:Enabled"] = "true";
         c["RateLimiting:BookingWritePermits"] = "3";
         c["RateLimiting:BookingWriteWindowMinutes"] = "10";
@@ -92,9 +97,25 @@ public sealed class RateLimitingTests
     }
 
     [Fact]
-    public async Task Limits_are_per_client_IP_and_honour_X_Forwarded_For()
+    public async Task A_spoofed_X_Forwarded_For_does_not_reset_the_limit_by_default()
     {
         await using var factory = await TinyLimitsAsync();
+        var client = factory.CreateApiClient();
+
+        var statuses = new List<int>();
+        for (var i = 0; i < 5; i++)
+        {
+            statuses.Add((await client.PostAsync(
+                "/api/v1/auth/login", new { email = "a@b.com", password = "x" }, ("X-Forwarded-For", $"203.0.113.{i + 1}"))).Status);
+        }
+
+        statuses.ShouldBe([401, 401, 401, 429, 429]);
+    }
+
+    [Fact]
+    public async Task Behind_a_trusted_proxy_limits_are_per_forwarded_client_IP()
+    {
+        await using var factory = await TinyLimitsAsync(trustForwardedHeaders: true);
         var client = factory.CreateApiClient();
 
         for (var i = 0; i < 4; i++)

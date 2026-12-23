@@ -59,6 +59,28 @@ public sealed class HealthTests
     }
 }
 
+/// <summary>Google's OAuth consent screen links to these pages, so they must keep working without a database or login.</summary>
+public sealed class SitePagesTests
+{
+    [Theory]
+    [InlineData("/", "<h1>Mawid (", "href=\"/privacy\"")]
+    [InlineData("/privacy", "<h1>Mawid privacy policy</h1>", "send-only permission")]
+    public async Task Public_pages_are_html_and_need_no_database(string path, string heading, string content)
+    {
+        await using var factory = await ApiFactory.CreateAsync(withDatabase: false);
+        var client = factory.CreateApiClient();
+
+        var result = await client.GetAsync(path);
+        var head = await client.SendAsync(HttpMethod.Head, path, null);
+
+        result.Status.ShouldBe(200, result.ToString());
+        result.ContentType.ShouldBe("text/html");
+        result.Raw.ShouldContain(heading);
+        result.Raw.ShouldContain(content);
+        head.Status.ShouldBe(200);
+    }
+}
+
 public sealed class ErrorFormatTests : IAsyncLifetime
 {
     private ApiFactory _factory = null!;

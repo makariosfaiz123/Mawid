@@ -55,10 +55,14 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 builder.Services.Configure<IISServerOptions>(options => options.MaxRequestBodySize = MaxRequestBodyBytes);
 
+// Off by default: the production host (MonsterASP) already gives the real client IP and passes client-sent
+// X-Forwarded-* headers through, so trusting them would let anyone dodge the per-IP rate limits. Turn it on only
+// behind a proxy that overwrites these headers.
+var trustForwardedHeaders = configuration.GetValue("Features:TrustForwardedHeaders", false);
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    options.KnownProxies.Clear(); // the host's proxy is not known in advance; rate limiting needs the client IP
+    options.KnownProxies.Clear(); // the proxy's address is not known in advance
     options.KnownIPNetworks.Clear();
 });
 
@@ -105,7 +109,11 @@ if (configuration.GetValue("Features:InitializeDatabase", true))
 }
 
 app.UseSerilogRequestLogging();
-app.UseForwardedHeaders();
+if (trustForwardedHeaders)
+{
+    app.UseForwardedHeaders();
+}
+
 app.UseExceptionHandler(new ExceptionHandlerOptions { ExceptionHandler = ExceptionHandling.HandleAsync });
 app.UseStatusCodePages(ExceptionHandling.WriteStatusCodeProblemAsync);
 
@@ -127,6 +135,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapSitePages();
 
 // Default negotiation: WebSockets, then Server-Sent Events, then Long Polling (apply Day-0 findings if the host blocks one).
 app.MapHub<PublicHub>("/hubs/public").RequireCors(CorsPolicies.Web);
