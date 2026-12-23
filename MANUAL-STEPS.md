@@ -57,12 +57,13 @@ Claude Code مايقدرش يعمل الحاجات دي عنك (حسابات و�
 6. لو الشروط الإلزامية نجحت، كمّل للباك إند. لو لأ، ابعتلي النتايج ونغيّر الخطة.
 
 ## 8) أول نشر للـ API الحقيقي (MonsterASP + GitHub Actions)
+0. **ارفع آخر commits على GitHub** واستنى الـ CI يبقى أخضر؛ من غير كدا GitHub هيشغّل ملف النشر القديم.
 1. **اعمل 3 مفاتيح.** شغّل السطر ده في PowerShell 3 مرات، وكل مرة خد الناتج لمفتاح مختلف:
    `$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)`
-2. **MonsterASP → Website → Scripting → Environment variables:** ضيف `Jwt__Key` و`Security__ManageTokenKey` و`Jobs__Key`. سيب `ConnectionStrings__Default` ومتغيرات `Gmail__*` زي ما هي.
+2. **MonsterASP → Website → Scripting → Environment variables:** ضيف `Jwt__Key` و`Security__ManageTokenKey` و`Jobs__Key`. سيب `ConnectionStrings__Default` ومتغيرات `Gmail__*` زي ما هي، وبعدها دوس **Restart application** (المتغيرات مش بتتقري غير بعده).
 3. **MonsterASP → Website → Deploy → Visual Studio access:** فعّل WebDeploy وانسخ الـ Password.
 4. **GitHub → Settings → Secrets and variables → Actions → Secrets:** ضيف `WEBDEPLOY_PASSWORD` (الباسورد اللي فات) و`JOBS_KEY` (نفس قيمة `Jobs__Key`).
-5. **GitHub → Actions → Deploy backend → Run workflow.** النشر بيمسح ملفات الـ spike القديمة من الموقع، وبيضيف جداول المشروع لقاعدة البيانات من غير ما يمسح منها حاجة، ومش بيغيّر متغيرات البيئة.
+5. **GitHub → Actions → Deploy backend → Run workflow.** أول مرة شيل علامة `deploy`: كدا بيبني ويتأكد من الباكدج من غير ما يلمس الموقع. لو نجح، شغّله تاني والعلامة موجودة. لو فشل برسالة تسجيل دخول (401)، راجع الباسورد وماتكررش المحاولة. النشر بيمسح ملفات الـ spike القديمة من الموقع، وبيضيف جداول المشروع لقاعدة البيانات من غير ما يمسح منها حاجة، ومش بيغيّر متغيرات البيئة.
 6. بعد ما النشر ينجح، ضيف **Variable** اسمه `API_BASE_URL` = `https://mawid-day0.runasp.net` عشان `keepalive` و`jobs` يشتغلوا.
 7. بعد نشر الفرونت على Vercel، ضيف **Variable** اسمه `WEB_ORIGIN` (رابط Vercel من غير / في الآخر) وشغّل النشر تاني.
 
