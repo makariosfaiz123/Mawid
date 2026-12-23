@@ -75,8 +75,7 @@ support to activate HTTPS for the site (check #2).
 ```
 
 Then open `https://<name>.runasp.net/signalr.html` → **Run all** (check #6), wait ~30 minutes and run `check.ps1` again to
-see the cold-start latency (check #9), and fill in [`docs/day0-results.md`](../../docs/day0-results.md) — or paste the
-output to Claude Code and ask it to fill the file in.
+see the cold-start latency (check #9), and fill in [`docs/day0-results.md`](../../docs/day0-results.md).
 
 For check #7 (deploy from GitHub Actions) use the manual workflow `deploy-backend.yml` once the real API is ready, or
 record "manual zip upload via `scripts/publish.ps1`" if the host offers no automated deployment.

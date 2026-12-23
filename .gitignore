@@ -27,8 +27,6 @@ frontend/.env*.local
 .DS_Store
 Thumbs.db
 
-# Claude Code local state
-.claude/
 
 # Publish packages
 mawid-api-win-x64.zip

@@ -3,7 +3,7 @@
 ## Repository layout
 ```
 mawid/
-├── CLAUDE.md  PROGRESS.md  DECISIONS.md  README.md
+├── PROGRESS.md  DECISIONS.md  README.md
 ├── docs/ (spec/, adr/, openapi.json, day0-results.md)
 ├── backend/
 │   ├── Mawid.sln  global.json  Directory.Build.props  Directory.Packages.props  Dockerfile

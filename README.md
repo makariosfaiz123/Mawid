@@ -197,6 +197,15 @@ ships an `appsettings.Production.json` with public values only (`scripts/write-p
 variables override it. Rotating `Security__ManageTokenKey`
 invalidates every outstanding guest "manage my appointment" link.
 
+### Deploying
+
+1. In the host's panel, set the secrets as environment variables (`ConnectionStrings__Default`, `Jwt__Key`,
+   `Security__ManageTokenKey`, `Jobs__Key`, `Gmail__*`) and restart the application.
+2. In the GitHub repository, add the secrets `WEBDEPLOY_PASSWORD` and `JOBS_KEY` (same value as `Jobs__Key`).
+3. Run the **Deploy backend** workflow, first with `deploy` unticked (build and check only), then ticked.
+4. Set the repository variable `API_BASE_URL` to start the keep-alive and scheduled-jobs workflows, and `WEB_ORIGIN`
+   once the frontend is live (then deploy again).
+
 ## Operations
 
 - `GET /health` — liveness, **never touches the database** (safe to ping every few minutes).
@@ -212,7 +221,7 @@ invalidates every outstanding guest "manage my appointment" link.
 
 ```
 mawid/
-├── CLAUDE.md  PROGRESS.md  DECISIONS.md  README.md
+├── PROGRESS.md  DECISIONS.md  README.md
 ├── docs/            spec/ (product & technical spec) · adr/ (6 decision records) · api-overview.md · openapi.json
 ├── backend/
 │   ├── src/         Mawid.Domain · Mawid.Application · Mawid.Infrastructure · Mawid.Api

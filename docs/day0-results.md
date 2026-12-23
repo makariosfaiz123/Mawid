@@ -1,7 +1,7 @@
 # Day-0 results
 
 Fill this in after running the spike on the real host (see [`spikes/day0-api/README.md`](../spikes/day0-api/README.md)).
-Claude Code applies the findings in B6/B7/B13 and in `DECISIONS.md → Assumptions made` as soon as this file exists with
+The findings are applied in B6/B7/B13 and in `DECISIONS.md → Assumptions made` as soon as this file exists with
 real results — so **leave the status column as `TODO` for anything you did not test**.
 
 - **Date:** 2026-12-20 (spike deployed 2026-10-24; first partial run of the checks)
