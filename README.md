@@ -10,21 +10,18 @@ customers see only **free** times and book in seconds, and a dashboard where the
 schedules and appointments. Double booking is prevented **by the database**, not by hope: two people can never hold the
 same staff time, even under perfect concurrency.
 
-> The backend is complete and live. The Next.js frontend (Arabic-first, RTL) in [`frontend/`](frontend) is built phase by
-> phase on top of the committed [`docs/openapi.json`](docs/openapi.json) contract: the landing page, the booking flow, the
-> manage/cancel page, owner sign-in and shop setup are done; the owner's appointment calendar comes next.
+![The landing page: a street of small shops under a sun that shows the next free time](docs/media/landing.jpg)
 
-**Live demo:** _coming with the frontend phase_ · **API docs (Scalar):** <https://mawid-day0.runasp.net/docs> ·
+**Website:** _going live on Vercel_ · **API docs (Scalar):** <https://mawid-day0.runasp.net/docs> ·
 **Demo owner:** `demo@mawid.app` / `Demo@12345` (public demo data; anyone can change it)
 
 > Free-tier note: the production API runs on a free host that sleeps when idle. **The first request after a quiet
 > period can take ~30 seconds** while the server wakes up. A keep-alive workflow pings `/health` every 10 minutes, and
 > every client request that matters is idempotent so retries are safe.
 
-<!-- Screenshots / GIF placeholders (added in the frontend phase)
-![Booking flow](docs/media/booking.gif)
-![Owner dashboard](docs/media/dashboard.png)
--->
+| A customer books in under a minute | The owner's day, one column per staff member |
+|---|---|
+| <img src="docs/media/booking.gif" width="260" alt="Choosing a service, a day and a time, then confirming the booking on a phone"> | <img src="docs/media/schedule.jpg" width="620" alt="The appointments page of the dashboard with a day's bookings for three staff members"> |
 
 ## Features
 
@@ -51,7 +48,7 @@ same staff time, even under perfect concurrency.
 | Validation / time | FluentValidation, NodaTime (time zones only) |
 | Real time / docs / logs | SignalR, built-in OpenAPI + Scalar, Serilog |
 | Email | Gmail API or Brevo HTTP API (fake sender in dev/tests), transactional **outbox** |
-| Tests | xUnit, Shouldly, NSubstitute, Testcontainers (SQL Server), `WebApplicationFactory` |
+| Tests | xUnit, Shouldly, NSubstitute, Testcontainers (SQL Server), `WebApplicationFactory`; Playwright + axe |
 | Infra | Docker Compose locally; MonsterASP.NET free plan (API + SQL Server), Vercel Hobby (frontend), GitHub Actions |
 
 Deliberately **not** used: MediatR, AutoMapper, FluentAssertions, MassTransit, Hangfire, Redis, Moq (licensing or
@@ -188,6 +185,12 @@ dotnet test  backend/Mawid.sln
 - Running the integration tests also regenerates [`docs/openapi.json`](docs/openapi.json). CI fails if that file is stale:
   re-run the tests and commit the result whenever you change the API.
 
+- **Website** (in `frontend/`): `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
+- **Browser tests** (Playwright, in `frontend/`): with the API on port 8080 and the site on port 3000, `npm run test:e2e`
+  books, cancels, signs an owner in, watches a booking arrive live, and checks accessibility and horizontal overflow from
+  320 to 1920 px. They create many shops, so start the API with `RateLimiting__Enabled=false` and never aim them at a
+  real one. CI runs them against Docker Compose.
+
 ## Configuration
 
 Environment variables use `__` for nesting (`Jwt__Key`). The API validates configuration at startup and fails with a
@@ -214,8 +217,11 @@ invalidates every outstanding guest "manage my appointment" link.
    `Security__ManageTokenKey`, `Jobs__Key`, `Gmail__*`) and restart the application.
 2. In the GitHub repository, add the secrets `WEBDEPLOY_PASSWORD` and `JOBS_KEY` (same value as `Jobs__Key`).
 3. Run the **Deploy backend** workflow, first with `deploy` unticked (build and check only), then ticked.
-4. Set the repository variable `API_BASE_URL` to start the keep-alive and scheduled-jobs workflows, and `WEB_ORIGIN`
-   once the frontend is live (then deploy again).
+4. Set the repository variable `API_BASE_URL` to start the keep-alive and scheduled-jobs workflows.
+5. In Vercel, import the repository with **Root Directory** `frontend` and the environment variable
+   `NEXT_PUBLIC_API_BASE_URL` (the API's address, no trailing slash).
+6. Set the repository variable `WEB_ORIGIN` to the website's address (no trailing slash) and run **Deploy backend** again:
+   it allows the website to call the API and puts that address in the emails.
 
 ## Operations
 
@@ -233,7 +239,8 @@ invalidates every outstanding guest "manage my appointment" link.
 ```
 mawid/
 ├── PROGRESS.md  DECISIONS.md  README.md
-├── docs/            spec/ (product & technical spec) · adr/ (6 decision records) · api-overview.md · openapi.json
+├── docs/            spec/ (product & technical spec) · adr/ (6 decision records) · api-overview.md · openapi.json · media/
+├── frontend/        Next.js website · e2e/ (Playwright)
 ├── backend/
 │   ├── src/         Mawid.Domain · Mawid.Application · Mawid.Infrastructure · Mawid.Api
 │   ├── tests/       Mawid.UnitTests · Mawid.IntegrationTests
@@ -254,5 +261,6 @@ at `/docs` for the interactive reference.
 - [x] Day-0 hosting spike (prove the free host runs the design) and first deployment
 - [x] Frontend F0–F1: landing page, booking flow with live times, manage/cancel page (Arabic/RTL and English)
 - [x] Frontend F2–F3: owner sign-in with httpOnly cookies, shop setup, services, staff, hours, time off, settings, QR poster
-- [ ] Frontend F4–F6: appointment calendar, polish, ship
+- [x] Frontend F4–F5: live appointment calendar, manual bookings, accessibility, SEO, browser tests
+- [ ] Frontend F6: website on Vercel
 - [ ] Phase 2: payments/deposits (Paymob), staff logins, customer accounts, SMS/WhatsApp, recurring bookings, branches

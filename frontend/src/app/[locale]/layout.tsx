@@ -33,7 +33,7 @@ export async function generateMetadata({
 }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
-    return {};
+    return { metadataBase: new URL(SITE_URL) };
   }
   const t = await getTranslations({ locale });
   return {

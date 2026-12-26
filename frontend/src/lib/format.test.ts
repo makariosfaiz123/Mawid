@@ -6,6 +6,7 @@ import {
   formatTime,
   fromCalendarDate,
   localDateOf,
+  localTimeOf,
   toCalendarDate,
 } from "./format.ts";
 
@@ -47,4 +48,9 @@ test("carries a date through the calendar widget unchanged", () => {
   for (const date of ["2026-01-01", "2026-04-24", "2026-12-31"]) {
     assert.equal(fromCalendarDate(toCalendarDate(date)), date);
   }
+});
+
+test("the time of day follows the time zone, with midnight as 00", () => {
+  assert.equal(localTimeOf("2026-12-28T22:00:00Z", "Africa/Cairo"), "00:00");
+  assert.equal(localTimeOf("2026-12-28T13:05:00Z", "Africa/Cairo"), "15:05");
 });

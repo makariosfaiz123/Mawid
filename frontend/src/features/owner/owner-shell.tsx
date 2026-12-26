@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import {
+  CalendarDaysIcon,
   ExternalLinkIcon,
   QrCodeIcon,
   Settings2Icon,
@@ -19,6 +20,7 @@ import { LoadFailed } from "@/components/load-failed";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useOwnerUpdates } from "@/features/appointments/use-owner-updates";
 import { shopColours } from "@/features/street/colours";
 import { useDark } from "@/hooks/use-dark";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -31,11 +33,19 @@ import { OwnerContext, useOwner } from "./owner-context";
 
 const PAGES = [
   { key: "home", href: "/dashboard", icon: StoreIcon },
+  {
+    key: "appointments",
+    href: "/dashboard/appointments",
+    icon: CalendarDaysIcon,
+  },
   { key: "services", href: "/dashboard/services", icon: TagsIcon },
   { key: "staff", href: "/dashboard/staff", icon: UsersIcon },
   { key: "share", href: "/dashboard/share", icon: QrCodeIcon },
   { key: "settings", href: "/dashboard/settings", icon: Settings2Icon },
 ] as const;
+
+/** Five fit under a thumb. Sharing stays one tap away on the home page. */
+const PHONE_PAGES = PAGES.filter(({ key }) => key !== "share");
 
 function useIsCurrent() {
   const pathname = usePathname();
@@ -101,7 +111,7 @@ function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {PAGES.map(({ key, href, icon: Icon }) => (
+        {PHONE_PAGES.map(({ key, href, icon: Icon }) => (
           <li key={key}>
             <Link
               href={href}
@@ -149,6 +159,12 @@ function ShellSkeleton() {
   );
 }
 
+/** Listens for bookings on every page of the dashboard. */
+function LiveUpdates() {
+  useOwnerUpdates();
+  return null;
+}
+
 /** Everything around the owner's pages. Someone without a business yet creates it here first. */
 export function OwnerShell({ children }: { children: ReactNode }) {
   const t = useTranslations("owner.shell");
@@ -175,6 +191,7 @@ export function OwnerShell({ children }: { children: ReactNode }) {
 
   return (
     <OwnerContext value={{ user, business }}>
+      <LiveUpdates />
       <div className="flex flex-1 items-stretch">
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
@@ -214,6 +231,14 @@ export function OwnerShell({ children }: { children: ReactNode }) {
             borderColor: "var(--border)",
             fontFamily: "inherit",
             fontSize: "1rem",
+          },
+          actionButtonStyle: {
+            height: "2.75rem",
+            paddingInline: "1rem",
+            background: "var(--sun)",
+            color: "var(--sun-foreground)",
+            fontSize: "0.95rem",
+            fontWeight: 600,
           },
         }}
       />

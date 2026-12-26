@@ -1,6 +1,7 @@
 import { ChevronDownIcon } from "lucide-react";
+import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { use } from "react";
 import { Button } from "@/components/ui/button";
 import { ClaimAddress } from "@/features/landing/claim-address";
@@ -10,10 +11,28 @@ import { ShopFront } from "@/features/landing/shop-front";
 import { Street } from "@/features/street/street";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { DEMO_SLUG, shareable } from "@/lib/seo";
 
-const DEMO_SLUG = "demo-salon";
 const QUESTIONS = ["account", "race", "cancel", "rules", "language"] as const;
 const STEPS = ["services", "hours", "share"] as const;
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: locale as Locale,
+    namespace: "metadata",
+  });
+  return shareable({
+    locale: locale as Locale,
+    path: "",
+    // The brand is already in this one, so the layout's template must not add it again.
+    title: { absolute: t("title") },
+    description: t("description"),
+    image: "coral",
+  });
+}
 
 export default function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = use(params);

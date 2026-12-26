@@ -55,7 +55,7 @@ public sealed class TestApp
         Booking = new BookingService(
             Store, Store, Store, Store, Store, Store, Engine, Tokens, Accessor, Notifications, Time);
         OwnerAppointments = new OwnerAppointmentService(Store, Store, Store, Tokens, Accessor, Notifications, Time);
-        Availability = new AvailabilityService(Store, Store, Store, Engine);
+        Availability = new AvailabilityService(Store, Store, Store, Accessor, Engine);
         Businesses = new BusinessService(Store, Store, Store, Store, User, Accessor, Time);
         Catalog = new CatalogService(Store, Store, Store, Accessor, Time);
         StaffManagement = new StaffManagementService(Store, Store, Store, Store, Accessor, Notifications, Time);

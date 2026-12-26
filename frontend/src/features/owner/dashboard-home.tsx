@@ -12,6 +12,7 @@ import { businessQuery } from "@/lib/api/owner";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CopyLink } from "./copy-link";
+import { HomeSummary } from "./home-summary";
 import { useOwner } from "./owner-context";
 import { PageHeading } from "./page-heading";
 import { ShopFacade } from "./shop-facade";
@@ -72,7 +73,16 @@ export function DashboardHome() {
               ? t("openText")
               : t("pausedText")
         }
-      />
+      >
+        {isReady && isActive && (
+          <Button asChild size="lg" variant="sun">
+            <Link href="/dashboard/appointments?book=1">{t("newBooking")}</Link>
+          </Button>
+        )}
+      </PageHeading>
+      {isReady && saved.data && (
+        <HomeSummary timeZone={saved.data.timeZoneId} />
+      )}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-8">
         {isReady ? (
           <section className="flex flex-col gap-4 rounded-3xl bg-card p-5 shadow-card sm:p-7">
@@ -80,7 +90,7 @@ export function DashboardHome() {
             <p className="text-muted-foreground">{t("linkText")}</p>
             <CopyLink slug={business.slug} />
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg" variant="sun">
+              <Button asChild size="lg" variant={isActive ? "default" : "sun"}>
                 <Link
                   href={isActive ? "/dashboard/share" : "/dashboard/settings"}
                 >

@@ -354,6 +354,43 @@ public sealed class BookingFlowTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_owner_sees_free_times_without_the_booking_window_but_with_conflicts_and_hours()
+    {
+        await _salon.BookOkAsync(At(1, "11:00"), _salon.StaffId);
+        _factory.Time.SetUtcNow(new DateTimeOffset(At(1, "10:20"), TimeSpan.Zero));
+        var refreshed = await _salon.Guest.PostAsync("/api/v1/auth/refresh", new { refreshToken = _salon.Auth.RefreshToken });
+        _salon.Owner.AccessToken = refreshed.Json<AuthResponse>().AccessToken; // the 15-minute token expired with the clock
+        var query = $"serviceId={_salon.Service.Id}&staffId={_salon.StaffId}&date={_salon.LocalDate(0):yyyy-MM-dd}";
+
+        var owner = await _salon.Owner.GetAsync($"/api/v1/owner/appointments/slots?{query}");
+        var guest = await _salon.Guest.GetAsync($"/api/v1/public/businesses/{_salon.Slug}/availability/slots?{query}");
+
+        owner.Status.ShouldBe(200, owner.ToString());
+        var times = owner.Json<AvailabilitySlotsDto>().Slots.Select(s => s.LocalTime).ToList();
+        times.ShouldContain("10:00"); // already past: a walk-in can be written down afterwards
+        times.ShouldContain("10:30"); // inside the notice window
+        times.ShouldNotContain("11:00"); // booked
+        times.ShouldNotContain("14:00"); // the break
+        guest.Json<AvailabilitySlotsDto>().Slots.Select(s => s.LocalTime).ShouldNotContain("10:30");
+
+        // Far beyond the public booking window, every listed time can really be booked.
+        var far = _salon.LocalDate(300);
+        var farSlots = (await _salon.Owner.GetAsync(
+            $"/api/v1/owner/appointments/slots?serviceId={_salon.Service.Id}&date={far:yyyy-MM-dd}")).Json<AvailabilitySlotsDto>();
+        var booked = await _salon.Owner.PostAsync("/api/v1/owner/appointments", new
+        {
+            serviceId = _salon.Service.Id,
+            startUtc = farSlots.Slots[0].StartUtc,
+            customer = new { name = "Walk-in", phone = "01012345678" },
+        });
+        booked.Status.ShouldBe(201, booked.ToString());
+
+        (await _salon.Owner.GetAsync("/api/v1/owner/appointments/slots?date=2026-11-02")).Code.ShouldBe("validation_failed");
+        (await _salon.Owner.GetAsync($"/api/v1/owner/appointments/slots?serviceId={_salon.Service.Id}")).Code.ShouldBe("validation_failed");
+        (await _salon.Guest.GetAsync($"/api/v1/owner/appointments/slots?{query}")).Status.ShouldBe(401);
+    }
+
+    [Fact]
     public async Task Manual_booking_still_respects_conflicts()
     {
         await _salon.BookOkAsync(At(1, "10:00"), _salon.StaffId);

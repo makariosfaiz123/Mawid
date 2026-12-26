@@ -1,3 +1,4 @@
+using Mawid.Application.Abstractions;
 using Mawid.Application.Common;
 using Mawid.Application.Dtos;
 using Mawid.Application.Validation;
@@ -15,12 +16,20 @@ public interface IAvailabilityService
 
     Task<Result<AvailabilitySlotsDto>> GetSlotsAsync(
         string slug, Guid serviceId, Guid? staffId, DateOnly? date, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Start times the signed-in owner may book by hand: the same rules as <see cref="IBookingService.CreateManualAsync"/>,
+    /// so without the minimum notice and the maximum advance.
+    /// </summary>
+    Task<Result<AvailabilitySlotsDto>> GetOwnerSlotsAsync(
+        Guid serviceId, Guid? staffId, DateOnly? date, CancellationToken cancellationToken);
 }
 
 public sealed class AvailabilityService(
     IBusinessRepository businesses,
     IServiceRepository services,
     IStaffRepository staffRepository,
+    ICurrentBusinessAccessor currentBusiness,
     AvailabilityEngine engine) : IAvailabilityService
 {
     public const int MaxRangeDays = 62;
@@ -74,17 +83,41 @@ public sealed class AvailabilityService(
     public async Task<Result<AvailabilitySlotsDto>> GetSlotsAsync(
         string slug, Guid serviceId, Guid? staffId, DateOnly? date, CancellationToken cancellationToken)
     {
-        if (date is null)
+        if (CheckDate(date) is { } invalid)
         {
-            return Errors.Validation("date", "The 'date' is required.");
-        }
-
-        if (Rules.CheckDates(("date", date)) is { } unsupported)
-        {
-            return unsupported;
+            return invalid;
         }
 
         var context = await LoadAsync(slug, serviceId, staffId, cancellationToken);
+        return await ComputeSlotsAsync(context, date!.Value, bypassBookingWindow: false, cancellationToken);
+    }
+
+    public async Task<Result<AvailabilitySlotsDto>> GetOwnerSlotsAsync(
+        Guid serviceId, Guid? staffId, DateOnly? date, CancellationToken cancellationToken)
+    {
+        var business = await currentBusiness.GetBusinessAsync(cancellationToken);
+        if (business.IsFailure)
+        {
+            return business.Error!;
+        }
+
+        if (CheckDate(date) is { } invalid)
+        {
+            return invalid;
+        }
+
+        var context = await LoadAsync(business.Value, serviceId, staffId, cancellationToken);
+        return await ComputeSlotsAsync(context, date!.Value, bypassBookingWindow: true, cancellationToken);
+    }
+
+    private static Error? CheckDate(DateOnly? date) =>
+        date is null
+            ? Errors.Validation("date", "The 'date' is required.")
+            : Rules.CheckDates(("date", date));
+
+    private async Task<Result<AvailabilitySlotsDto>> ComputeSlotsAsync(
+        LoadedContext context, DateOnly date, bool bypassBookingWindow, CancellationToken cancellationToken)
+    {
         if (context.Error is not null)
         {
             return context.Error;
@@ -93,11 +126,11 @@ public sealed class AvailabilityService(
         var (business, service, staff) = (context.Business!, context.Service!, context.Staff!);
         if (!business.IsActive)
         {
-            return new AvailabilitySlotsDto(date.Value, business.TimeZoneId, []);
+            return new AvailabilitySlotsDto(date, business.TimeZoneId, []);
         }
 
         var availability = await engine.ComputeAsync(
-            business, service.DurationMinutes, staff, date.Value, date.Value, bypassBookingWindow: false, cancellationToken);
+            business, service.DurationMinutes, staff, date, date, bypassBookingWindow, cancellationToken);
 
         var zone = BusinessTime.GetZone(business.TimeZoneId);
         var slots = availability
@@ -110,7 +143,7 @@ public sealed class AvailabilityService(
                 return new SlotDto(utc, Mapping.FormatTime(BusinessTime.ToLocal(utc, zone).Time));
             })
             .ToList();
-        return new AvailabilitySlotsDto(date.Value, business.TimeZoneId, slots);
+        return new AvailabilitySlotsDto(date, business.TimeZoneId, slots);
     }
 
     private async Task<LoadedContext> LoadAsync(
@@ -122,11 +155,14 @@ public sealed class AvailabilityService(
         }
 
         var business = await businesses.GetBySlugAsync(slug, cancellationToken);
-        if (business is null)
-        {
-            return new LoadedContext(Errors.NotFound("business"));
-        }
+        return business is null
+            ? new LoadedContext(Errors.NotFound("business"))
+            : await LoadAsync(business, serviceId, staffId, cancellationToken);
+    }
 
+    private async Task<LoadedContext> LoadAsync(
+        Business business, Guid serviceId, Guid? staffId, CancellationToken cancellationToken)
+    {
         var service = (await services.GetActiveByIdsAsync(business.Id, [serviceId], cancellationToken)).FirstOrDefault();
         if (service is null)
         {

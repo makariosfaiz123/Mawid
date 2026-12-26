@@ -48,6 +48,15 @@ export const ownerClient = createClient<paths>({
   fetch: (request) => trackPending(() => sessionFetch(request)),
 });
 
+/** A short-lived access token for the live connection, the only thing that talks to the API without this site between. */
+export async function hubToken(): Promise<string> {
+  const response = await sessionFetch(
+    new Request("/api/session/hub-token", { method: "POST" }),
+  );
+  if (!response.ok) throw toApiError(response.status, null);
+  return ((await response.json()) as { token: string }).token;
+}
+
 /** For answers without a body, such as a delete. */
 export async function complete(
   call: Promise<{ error?: unknown; response: Response }>,

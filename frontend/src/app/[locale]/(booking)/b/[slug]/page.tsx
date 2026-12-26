@@ -6,9 +6,11 @@ import { Button } from "@/components/ui/button";
 import { BookingFlow } from "@/features/booking/booking-flow";
 import { BusinessHeader } from "@/features/booking/business-header";
 import { ANY_STAFF, type Selection } from "@/features/booking/steps";
+import { shopColours } from "@/features/street/colours";
 import type { Locale } from "@/i18n/routing";
 import { getBusiness } from "@/lib/api/business.server";
 import type { Business } from "@/lib/api/public";
+import { shareable } from "@/lib/seo";
 
 type Props = PageProps<"/[locale]/b/[slug]">;
 
@@ -21,10 +23,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const business = await getBusiness(slug).catch(() => null);
   if (!business) return {};
   const values = { business: business.name };
-  return {
+  return shareable({
+    locale: locale as Locale,
+    path: `/b/${business.slug}`,
     title: t("booking", values),
-    description: t("bookingDescription", values),
-  };
+    description: business.description || t("bookingDescription", values),
+    image: shopColours(business.slug).colour,
+  });
 }
 
 /** Choices carried in the address, kept only while they still make sense for this business. */

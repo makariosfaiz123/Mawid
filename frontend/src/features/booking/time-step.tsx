@@ -74,15 +74,19 @@ function groupByPart(slots: readonly Slot[]) {
   }).filter((part) => part.slots.length > 0);
 }
 
-function Times({
+/** The free times of one day as buttons, grouped by the part of the day. */
+export function Times({
   query,
   timeZone,
   selected,
+  empty,
   onSelect,
 }: {
   query: UseQueryResult<Slot[]>;
   timeZone: string;
   selected: string | null;
+  /** What to say when the day has no free time. */
+  empty?: string;
   onSelect: (startUtc: string) => void;
 }) {
   const t = useTranslations("booking.time");
@@ -110,7 +114,7 @@ function Times({
     );
   }
   if (query.data.length === 0) {
-    return <p className="text-muted-foreground">{t("noTimes")}</p>;
+    return <p className="text-muted-foreground">{empty ?? t("noTimes")}</p>;
   }
 
   return (
@@ -130,6 +134,7 @@ function Times({
                 <button
                   type="button"
                   aria-pressed={slot.startUtc === selected}
+                  data-start={slot.startUtc}
                   onClick={() => onSelect(slot.startUtc)}
                   className={cn(
                     "h-12 w-full rounded-xl text-[0.95rem] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",

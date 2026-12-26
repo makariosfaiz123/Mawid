@@ -13,7 +13,7 @@ Times shown to people are always in the **business** time zone (`timeZoneId`), n
 |---|---|
 | **Public** (anonymous) | `GET /public/businesses/{slug}` · `GET …/availability/days?serviceId&staffId?&from&to` · `GET …/availability/slots?serviceId&staffId?&date` · `POST …/appointments` · `GET /public/appointments/{id}` · `POST /public/appointments/{id}/cancel` |
 | **Auth** | `POST /auth/register` · `/auth/login` · `/auth/refresh` · `/auth/logout` · `/auth/forgot-password` · `/auth/reset-password` · `GET /auth/me` |
-| **Owner** (`Owner` role, scoped to the owner's business) | `/owner/business` (POST/GET/PUT) · `/owner/services` · `/owner/staff` (+ `/services`, `/working-hours`, `/time-off`) · `DELETE /owner/time-off/{id}` · `/owner/appointments` (list, get, manual booking, `cancel`, `complete`, `no-show`) · `GET /owner/dashboard/summary` |
+| **Owner** (`Owner` role, scoped to the owner's business) | `/owner/business` (POST/GET/PUT) · `/owner/services` · `/owner/staff` (+ `/services`, `/working-hours`, `/time-off`) · `DELETE /owner/time-off/{id}` · `/owner/appointments` (list, get, `slots`, manual booking, `cancel`, `complete`, `no-show`) · `GET /owner/dashboard/summary` |
 | **Ops** | `GET /health` · `GET /health/ready` · `POST /internal/jobs/run` · `GET /openapi/v1.json` · Scalar at `/docs` |
 | **Real time** | SignalR `/hubs/public?slug={slug}` (anonymous) · `/hubs/owner` (JWT via `access_token` query) |
 

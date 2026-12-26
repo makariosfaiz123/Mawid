@@ -22,6 +22,8 @@ logs/
 node_modules/
 .next/
 frontend/.env*.local
+frontend/test-results/
+frontend/playwright-report/
 
 # OS
 .DS_Store

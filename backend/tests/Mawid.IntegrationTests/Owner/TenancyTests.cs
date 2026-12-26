@@ -68,6 +68,17 @@ public sealed class TenancyTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Owner_B_cannot_read_free_times_of_owner_A()
+    {
+        var date = _a.LocalDate(1).ToString("yyyy-MM-dd");
+
+        ShouldBeNotFound(
+            await _b.Owner.GetAsync($"/api/v1/owner/appointments/slots?serviceId={_a.Service.Id}&date={date}"), "foreign service");
+        ShouldBeNotFound(
+            await _b.Owner.GetAsync($"/api/v1/owner/appointments/slots?serviceId={_b.Service.Id}&staffId={_a.StaffId}&date={date}"), "foreign staff");
+    }
+
+    [Fact]
     public async Task Owner_B_cannot_delete_owner_A_time_off()
     {
         ShouldBeNotFound(await _b.Owner.DeleteAsync($"/api/v1/owner/time-off/{_timeOff.Id}"), "DELETE time-off");

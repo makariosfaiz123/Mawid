@@ -139,19 +139,17 @@ export function DayHero({ slug, signs }: { slug: string; signs: StreetSigns }) {
       <div aria-hidden className="hero-sky hero-night" />
 
       <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 text-center sm:px-6">
-        <h1 className="settle text-[2.1rem] leading-[1.35] font-extrabold sm:text-[3.4rem] sm:leading-[1.28] lg:text-[4.1rem]">
+        {/* No entrance here: these words are what a visitor waits for. */}
+        <h1 className="text-[2.1rem] leading-[1.35] font-extrabold sm:text-[3.4rem] sm:leading-[1.28] lg:text-[4.1rem]">
           <span className="block">{t("titleFirst")}</span>
           <span className="block">{t("titleSecond")}</span>
         </h1>
-        <p
-          className="mt-3 max-w-2xl settle text-lg leading-relaxed sm:text-xl"
-          style={order(1)}
-        >
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed sm:text-xl">
           {t("lead")}
         </p>
         <div
           className="mt-5 flex settle flex-wrap justify-center gap-3"
-          style={order(2)}
+          style={order(1)}
         >
           <Button asChild size="lg" variant="sun">
             <Link href="/register">{t("create")}</Link>

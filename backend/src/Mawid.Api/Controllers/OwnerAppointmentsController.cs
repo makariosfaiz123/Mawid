@@ -14,6 +14,7 @@ namespace Mawid.Api.Controllers;
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, ProblemFactory.ContentType)]
 public sealed class OwnerAppointmentsController(
     IOwnerAppointmentService appointments,
+    IAvailabilityService availability,
     IBookingService booking) : ApiControllerBase
 {
     /// <summary>Appointments for a local date range (≤ 92 days), sorted by start time.</summary>
@@ -28,6 +29,23 @@ public sealed class OwnerAppointmentsController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, ProblemFactory.ContentType)]
     public async Task<ActionResult<OwnerAppointmentDto>> Get(Guid id, CancellationToken cancellationToken) =>
         Respond(await appointments.GetAsync(id, cancellationToken));
+
+    /// <summary>
+    /// Free start times for a manual booking on one local date. Skips min-notice and max-advance, so earlier times of
+    /// today are listed too.
+    /// </summary>
+    [HttpGet("slots")]
+    [ProducesResponseType<AvailabilitySlotsDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, ProblemFactory.ContentType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, ProblemFactory.ContentType)]
+    public async Task<ActionResult<AvailabilitySlotsDto>> Slots(
+        [FromQuery] Guid? serviceId,
+        [FromQuery] Guid? staffId,
+        [FromQuery] DateOnly? date,
+        CancellationToken cancellationToken) =>
+        serviceId is null
+            ? Fail(Errors.Validation("serviceId", "The 'serviceId' is required."))
+            : Respond(await availability.GetOwnerSlotsAsync(serviceId.Value, staffId, date, cancellationToken));
 
     /// <summary>Manual (phone / walk-in) booking. Skips min-notice, max-advance and the per-phone limit.</summary>
     [HttpPost]

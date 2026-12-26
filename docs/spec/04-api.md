@@ -94,6 +94,7 @@ Token response: `{ "accessToken", "accessTokenExpiresAtUtc", "refreshToken", "re
 | `GET /owner/staff/{id}/working-hours`, `PUT …/working-hours` | `{ "intervals": [{ "dayOfWeek": 6, "start": "10:00", "end": "14:00" }] }` replace all |
 | `GET /owner/staff/{id}/time-off`, `POST …/time-off`, `DELETE /owner/time-off/{id}` | POST body `{ startDate, endDate, reason? }` → `201` with `conflictingAppointmentIds` |
 | `GET /owner/appointments?from&to&staffId?&status?&page&pageSize` | local dates, range ≤ 92 days, `pageSize ≤ 100`, sorted by `StartUtc` → `{ items, page, pageSize, totalCount }` |
+| `GET /owner/appointments/slots?serviceId&staffId?&date` | free times for a manual booking; same shape as the public slots, without the minimum notice |
 | `GET /owner/appointments/{id}` | full details |
 | `POST /owner/appointments` | manual booking (same body as public + `staffId` optional, email optional) |
 | `POST /owner/appointments/{id}/cancel` | `{ "reason": "…" }` optional |

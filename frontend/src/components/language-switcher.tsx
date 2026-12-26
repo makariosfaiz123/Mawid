@@ -15,7 +15,6 @@ export function LanguageSwitcher() {
       href={`/${other}${pathname === "/" ? "" : pathname}`}
       lang={other}
       hrefLang={other}
-      aria-label={t("switchLanguageLabel")}
       onClick={(event) => {
         event.currentTarget.search = window.location.search;
         event.currentTarget.hash = window.location.hash;

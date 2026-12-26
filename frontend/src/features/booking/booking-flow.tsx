@@ -10,6 +10,7 @@ import { DetailsList, type DetailRow } from "@/components/details-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { useAttemptKey } from "@/hooks/use-attempt-key";
 import { useDuration } from "@/hooks/use-duration";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { ApiError } from "@/lib/api/errors";
@@ -27,6 +28,7 @@ import {
   formatPrice,
   formatTime,
 } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { BookingDone } from "./booking-done";
 import { DetailsForm } from "./details-form";
 import { DETAILS_FIELDS, detailsSchema, type Details } from "./details-schema";
@@ -43,12 +45,6 @@ import { TimeStep } from "./time-step";
 import { useSlotUpdates } from "./use-slot-updates";
 
 const NO_DETAILS: Details = { name: "", phone: "", email: "", notes: "" };
-
-/** Works on plain http too, unlike `crypto.randomUUID`. */
-const newKey = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
 
 const isTransient = (error: unknown) =>
   error instanceof ApiError && error.isTransient;
@@ -74,7 +70,7 @@ export function BookingFlow({
   const [announcement, setAnnouncement] = useState("");
   const [booking, setBooking] = useState<Booking | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const attempt = useRef({ payload: "", key: "" });
+  const attempt = useAttemptKey();
 
   const form = useForm<Details>({
     resolver: zodResolver(detailsSchema),
@@ -98,7 +94,7 @@ export function BookingFlow({
     networkMode: "always",
     onSuccess: (created) => {
       setBooking(created);
-      attempt.current = { payload: "", key: "" };
+      attempt.finish();
       // A refresh now starts a new booking instead of reporting the visitor's own time as taken.
       window.history.replaceState(null, "", window.location.pathname);
       queryClient.invalidateQueries({
@@ -279,11 +275,7 @@ export function BookingFlow({
       language: locale,
       notes: details.notes || null,
     };
-    const payload = JSON.stringify(body);
-    if (attempt.current.payload !== payload) {
-      attempt.current = { payload, key: newKey() };
-    }
-    submit.mutate({ body, key: attempt.current.key });
+    submit.mutate({ body, key: attempt.keyFor(body) });
   };
 
   return (
@@ -291,7 +283,11 @@ export function BookingFlow({
       <StepProgress current={step} furthest={furthest} onGoTo={goTo} />
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <section key={step} className="min-w-0 settle">
+        {/* The first step is there at once; the ones after it settle in. */}
+        <section
+          key={step}
+          className={cn("min-w-0", step !== firstStep && "settle")}
+        >
           <h2
             ref={heading}
             tabIndex={-1}

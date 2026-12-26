@@ -250,3 +250,12 @@
     #26356f
   );
 }
+
+/* Hours nobody works, on the owner's schedule. */
+.closed-hours {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklch, var(--muted), transparent 20%) 0 8px,
+    color-mix(in oklch, var(--muted), var(--card) 60%) 8px 16px
+  );
+}

@@ -4,7 +4,6 @@
     "home": "Home page",
     "skipToContent": "Skip to content",
     "switchLanguage": "العربية",
-    "switchLanguageLabel": "View this page in Arabic",
     "retry": "Try again",
     "close": "Close",
     "back": "Back",
@@ -395,6 +394,7 @@
     "shell": {
       "label": "Dashboard pages",
       "home": "My shop",
+      "appointments": "Bookings",
       "services": "Services",
       "staff": "Staff",
       "share": "Share",
@@ -447,6 +447,25 @@
           "title": "Set working hours",
           "text": "Free times are worked out from them."
         }
+      },
+      "todayTitle": "Today",
+      "todayLeft": "{count, plural, =0 {No appointments left today} one {One appointment left} other {{value} appointments left}}",
+      "todayNone": "No appointments today. Send customers your link, or book for someone who calls.",
+      "todayDone": "Today's appointments are over.",
+      "openSchedule": "Open the schedule",
+      "newBooking": "Book for a customer",
+      "next7": "{count, plural, =0 {No confirmed appointments in the next 7 days} one {One confirmed appointment in the next 7 days} other {{value} confirmed appointments in the next 7 days}}",
+      "month": {
+        "revenue": "Income from attended appointments",
+        "statusTitle": "This month's appointments",
+        "byService": "By service",
+        "byStaff": "By staff",
+        "Completed": "Attended",
+        "Confirmed": "Confirmed",
+        "NoShow": "No-shows",
+        "cancelled": "Cancelled",
+        "none": "No appointments this month yet. Your numbers appear here with the first booking.",
+        "others": "Others"
       }
     },
     "services": {
@@ -582,6 +601,109 @@
       "downloadFailed": "The image could not be prepared. Try again.",
       "posterLabel": "Poster for {name} with the QR code of its booking page",
       "call": "Scan and book your time"
+    },
+    "schedule": {
+      "title": "Bookings",
+      "text": "Every booking shows up here the moment it arrives.",
+      "new": "Book for a customer",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "today": "Today",
+      "pickDate": "Choose a date",
+      "viewLabel": "View",
+      "day": "Day",
+      "week": "Week",
+      "staffFilter": "Staff",
+      "allStaff": "All staff",
+      "statusFilter": "Status",
+      "statuses": {
+        "current": "Not cancelled",
+        "Confirmed": "Confirmed",
+        "Completed": "Attended",
+        "NoShow": "No-shows",
+        "cancelled": "Cancelled"
+      },
+      "status": {
+        "Confirmed": "Confirmed",
+        "Completed": "Attended",
+        "NoShow": "No-show",
+        "CancelledByCustomer": "Cancelled by customer",
+        "CancelledByOwner": "Cancelled by you"
+      },
+      "count": "{count, plural, =0 {no appointments} one {one appointment} other {{value} appointments}}",
+      "dayLabel": "{date}, {count}",
+      "itemLabel": "{time}, {name}, {service} with {staff}, {status}",
+      "with": "<service></service> with <staff></staff>",
+      "now": "Now, {time}",
+      "gridLabel": "Schedule",
+      "away": "On time off",
+      "closed": "Not working",
+      "emptyDay": "No appointments on this day",
+      "emptyWeek": "No appointments this week",
+      "emptyText": "Bookings from your page appear here on their own. You can also book for a customer who calls.",
+      "emptyFilter": "No appointments match",
+      "emptyFilterText": "Change the staff or status to see the rest.",
+      "clearFilters": "Show all appointments",
+      "sheet": {
+        "loading": "Loading the appointment",
+        "missing": "We couldn't find this appointment",
+        "call": "Call",
+        "whatsapp": "WhatsApp",
+        "source": "Booked",
+        "sources": {
+          "Online": "On your page",
+          "Manual": "By you"
+        },
+        "reason": "Reason for cancelling",
+        "whenStarted": "Once the appointment starts, you can record whether the customer came.",
+        "attended": "Customer came",
+        "noShow": "Didn't come",
+        "final": "You can't change this afterwards.",
+        "cancel": "Cancel appointment",
+        "cancelTitle": "Cancel this appointment?",
+        "cancelReason": "Reason (optional)",
+        "cancelEmail": "The customer gets it in the cancellation email, and the time becomes free again.",
+        "cancelNoEmail": "This customer has no email, so tell them yourself. The time becomes free again.",
+        "confirmCancel": "Yes, cancel it",
+        "keep": "Keep it",
+        "pending": "Saving",
+        "changed": "This appointment changed somewhere else before you saved. This is how it stands now.",
+        "done": {
+          "cancel": "{name}'s appointment is cancelled",
+          "complete": "{name} is marked as attended",
+          "no-show": "{name} is marked as a no-show"
+        }
+      },
+      "form": {
+        "title": "Book for a customer",
+        "text": "For someone who called or walked in. You can pick a time that is close, or one from earlier today.",
+        "service": "Service",
+        "staff": "Staff",
+        "anyStaff": "Anyone available",
+        "date": "Day",
+        "time": "Time",
+        "noTimes": "There is no free time for this service on this day. Try another day or person.",
+        "name": "Customer name",
+        "phone": "Mobile",
+        "email": "Email (optional)",
+        "emailHint": "Gets the confirmation and a link to cancel.",
+        "notes": "Notes (optional)",
+        "notesHint": "Only for you. The customer doesn't get them.",
+        "submit": "Confirm booking",
+        "pending": "Confirming",
+        "taken": "This time was just booked. Choose another one.",
+        "saved": "{name}'s appointment is booked",
+        "paused": "Booking is paused. Turn it on in the settings to add appointments.",
+        "openSettings": "Open settings",
+        "noServices": "Add a service and someone who provides it first. Then you can book for your customers."
+      },
+      "live": {
+        "new": "New booking: {name}",
+        "cancelled": "{name} cancelled",
+        "details": "{service}, {date} at {time}",
+        "show": "Show"
+      },
+      "todayDate": "Today, {date}"
     }
   },
   "auth": {
@@ -633,6 +755,8 @@
     "dateRequired": "Choose the first day.",
     "datePast": "Choose today or a later day.",
     "dateOrder": "The last day can't be before the first.",
-    "dateRange": "One time off can cover at most 366 days."
+    "dateRange": "One time off can cover at most 366 days.",
+    "phoneInvalid": "Enter a valid Egyptian mobile number, such as 01012345678.",
+    "timeRequired": "Choose a time."
   }
 }

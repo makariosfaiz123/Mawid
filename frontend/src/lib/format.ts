@@ -77,6 +77,16 @@ export function localDateOf(instant: Date | string, timeZone: string) {
   }).format(new Date(instant));
 }
 
+/** The time of day (`HH:mm`) of an instant in a time zone. */
+export function localTimeOf(instant: Date | string, timeZone: string) {
+  return dateFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone,
+  }).format(new Date(instant));
+}
+
 export function addDays(localDate: string, days: number) {
   const date = new Date(`${localDate}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
@@ -103,9 +113,18 @@ export function formatDateParts(localDate: string, locale: Locale) {
     );
   return {
     weekday: format({ weekday: "short" }),
+    initial: format({ weekday: "narrow" }),
     day: format({ day: "numeric" }),
   };
 }
+
+/** "December 2026", for the month a date belongs to. */
+export const formatMonth = (localDate: string, locale: Locale) =>
+  dateFormat(INTL_LOCALE[locale], {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${localDate}T00:00:00Z`));
 
 /** The name of a weekday, 0 being Sunday. 2023-01-01 was one. */
 export const formatWeekday = (dayOfWeek: number, locale: Locale) =>
