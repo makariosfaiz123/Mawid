@@ -25,7 +25,8 @@ jobs:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           JOBS_KEY: ${{ secrets.JOBS_KEY }}
         run: |
-          curl -fsS -X POST --max-time 120 \
+          # --data '' sends Content-Length: 0; without it IIS rejects the POST with 411.
+          curl -fsS -X POST --data '' --max-time 120 \
             -H "X-Job-Key: $JOBS_KEY" \
             "$API_BASE_URL/internal/jobs/run"
           echo

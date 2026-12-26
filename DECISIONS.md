@@ -91,3 +91,4 @@ _One line each: decision — why._
 - The API serves two small HTML pages, `/` and `/privacy` (`SitePages`), because Google's OAuth consent screen for the Gmail sender links to them. They are excluded from OpenAPI and never touch the database.
 - `X-Forwarded-*` headers are ignored unless `Features__TrustForwardedHeaders=true`. MonsterASP already gives the real client IP as the connection address and passes a client-sent `X-Forwarded-For` through unchanged (checked on the host on 2026-12-23), so honouring it, as the spec first said, would let anyone reset the per-IP rate limits.
 - The deployed site seeds the demo salon, and its owner login (`demo@mawid.app`) is public on purpose, so anyone can edit that demo business.
+- Host finding (2026-12-26): IIS answers `411` to a POST without `Content-Length`, even with no body, so `jobs.yml` calls the endpoint with `--data ''`.

@@ -22,7 +22,7 @@ MonsterASP free plan facts to respect (from their official free-hosting page, Oc
 ## GitHub Actions
 - **`ci.yml`** — on push/PR: setup .NET (from `global.json`), restore, build `-c Release` with `ContinuousIntegrationBuild=true`, test with Testcontainers (Docker available on `ubuntu-latest`), regenerate `docs/openapi.json` and fail on `git diff --exit-code docs/openapi.json`, upload test results. A frontend job (lint, typecheck, build) is added in F0.
 - **`keepalive.yml`** — `schedule: '*/10 * * * *'` + `workflow_dispatch`; runs only if repository variable `API_BASE_URL` is set; `curl -fsS --retry 3 --retry-delay 10 --max-time 90 "$API_BASE_URL/health"`.
-- **`jobs.yml`** — `schedule: '7 * * * *'` + `workflow_dispatch`; `curl -fsS -X POST --max-time 120 -H "X-Job-Key: $JOBS_KEY" "$API_BASE_URL/internal/jobs/run"`; secret `JOBS_KEY`.
+- **`jobs.yml`** — `schedule: '7 * * * *'` + `workflow_dispatch`; `curl -fsS -X POST --data '' --max-time 120 -H "X-Job-Key: $JOBS_KEY" "$API_BASE_URL/internal/jobs/run"`; secret `JOBS_KEY`.
 - **`deploy-backend.yml`** — `workflow_dispatch` only. Publishes, writes the non-secret production settings, pushes with Web Deploy and checks `/health` and `/health/ready`. Secret: `WEBDEPLOY_PASSWORD`; steps in the README ("Deploying").
 
 ## Day-0 spike (do this after the backend works locally and before the first deployment)

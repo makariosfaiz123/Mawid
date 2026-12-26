@@ -13,7 +13,7 @@ same staff time, even under perfect concurrency.
 > The backend is complete and tested. The Next.js frontend (Arabic-first, RTL) is built phase by phase on top of the
 > committed [`docs/openapi.json`](docs/openapi.json) contract.
 
-**Live demo:** _coming with the frontend phase_ · **API docs (Scalar):** `/docs` on the running API ·
+**Live demo:** _coming with the frontend phase_ · **API docs (Scalar):** <https://mawid-day0.runasp.net/docs> ·
 **Demo owner:** `demo@mawid.app` / `Demo@12345` (public demo data; anyone can change it)
 
 > Free-tier note: the production API runs on a free host that sleeps when idle. **The first request after a quiet
@@ -240,6 +240,6 @@ at `/docs` for the interactive reference.
 ## Roadmap
 
 - [x] Backend: booking engine, owner management, auth, email outbox, jobs, SignalR, tests, CI
-- [ ] Day-0 hosting spike (prove the free host runs the design) and first deployment
+- [x] Day-0 hosting spike (prove the free host runs the design) and first deployment
 - [ ] Frontend phases F0–F6 (Next.js, Arabic/RTL, booking flow, owner dashboard, polish, ship)
 - [ ] Phase 2: payments/deposits (Paymob), staff logins, customer accounts, SMS/WhatsApp, recurring bookings, branches

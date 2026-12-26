@@ -21,7 +21,7 @@ Status: `PASS` · `FAIL` · `TODO` (not tested yet) · `N/A`.
 | 4 | Outbound HTTPS sends an email | yes | PASS | Brevo was blocked (manual account review wants an own domain, site and privacy policy) and SMTP2GO refuses Gmail sign-ups, so the sender uses the Gmail API (`Email:Provider=Gmail`, see DECISIONS.md). `POST /email-test-gmail` on the host returned 200 in ~0.8 s and the message landed in the inbox (2026-12-23). OAuth app is published to production so the refresh token does not expire after 7 days. |
 | 5 | `/cors` works from `http://localhost:3000` **and** from a Vercel origin | yes | TODO | `http://localhost:3000`: PASS (`Access-Control-Allow-Origin` echoed). Vercel origin: not tested (no Vercel site yet; the host's allowed list contains only localhost). |
 | 6 | SignalR transport reached | no | PASS | default negotiation chose **WebSockets** · WebSockets: PASS · SSE: PASS · Long Polling: PASS (all four tests of `signalr.html` passed from a real browser) |
-| 7 | Deploy from GitHub Actions (Web Deploy/FTP) | no | TODO | the spike was uploaded manually (FTP script `upload.ps1`); `deploy-backend.yml` now uses Web Deploy (the host's documented method) but has not run yet |
+| 7 | Deploy from GitHub Actions (Web Deploy/FTP) | no | PASS | `deploy-backend.yml` pushed the real API with Web Deploy on 2026-12-26: about 12 s for 47 MB, old spike files removed, `/health` and `/health/ready` OK right after. The AppOffline rule works, so there were no locked DLLs. |
 | 8 | Memory: working set stays well under 200 MB after several requests | yes | PASS | working set 135.9 MB (private 56.2 MB) after ~60 requests plus a few failing `/db` calls; workstation GC (`isServerGc=false`) |
 | 9 | Idle behavior: request after ~30 min idle — latency recorded | info | TODO | first `/health` after a long idle (days): ~2.3 s, process had just started (`uptimeSeconds=0`); a later first call: 1.2 s; warm: ~80 ms. A 30-minute idle run and the effect of `keepalive.yml` are not measured yet. Database wake-up time unknown (DB not reachable yet). |
 | 10 | NodaTime tz conversion correct on the host | yes | PASS | `/diag` → `timeZone.nodaTime` = `2026-11-02T08:00:00Z`, same as `TimeZoneInfo` |
@@ -43,11 +43,12 @@ Anything that changes the design — copy each into `DECISIONS.md → Assumption
 - SignalR limited to SSE/Long Polling (WebSockets blocked)? **No — WebSockets works.**
 - `Forwarded` headers: `/diag` shows the real client IP in `forwarded.remoteIp` with empty `X-Forwarded-For`/`X-Forwarded-Proto` and `scheme=https`. So the host passes the real client IP directly. A client-sent `X-Forwarded-For` is passed through unchanged (checked 2026-12-23 with a fake address), so the API must ignore that header or visitors could dodge the rate limits.
 - Is the site/database suspended after inactivity, and how long does the first request take? Site: the process restarts after long idle, first request ~2 s. Database: TODO.
+- IIS answers `411` to a POST without a `Content-Length` header, even when there is no body. Browsers and `HttpClient` send it; `curl -X POST` does not, so use `--data ''`.
 - Time to wake the database after idle (`/db` latency after idle): TODO
 
 ## Decision
 
 **Rule:** checks 1–5, 8 and 10 must pass to stay on MonsterASP.NET.
 
-- Outcome: TODO — checks 1, 2, 3, 6, 8 and 10 pass; 4 (Gmail API) also passes; the Vercel half of 5, 7 and 9 are still open. No reason to leave MonsterASP.NET so far.
+- Outcome: stay on MonsterASP.NET so far — checks 1, 2, 3, 4 (Gmail API), 6, 7, 8 and 10 pass; the Vercel half of 5 and check 9 are still open. No reason to leave MonsterASP.NET so far.
 - Reason:
