@@ -2,8 +2,8 @@
 
 Tick a step only when its **Done when** is true (build + tests green, committed).
 
-**Current status:** backend B0–B16 done and CI is green on GitHub, including the Docker Compose check; the real API has been live at `https://mawid-day0.runasp.net` since 2026-12-26 (it replaced the Day-0 spike), and the password reset version is deployed. Next: frontend F0.
-**Notes for next session:** Integration tests ran on SQL Server LocalDB via `MAWID_TEST_SQLSERVER` (Docker missing); with Docker running, just `dotnet test` (Testcontainers). Next: test a guest booking with a real email on the host and a password reset, close D0, then frontend F0 using `docs/openapi.json`.
+**Current status:** backend B0–B16 done and CI is green on GitHub, including the Docker Compose check; the real API has been live at `https://mawid-day0.runasp.net` since 2026-12-26 (it replaced the Day-0 spike), and the password reset version is deployed. The frontend has its landing page, booking flow, manage/cancel page, owner sign-in and the owner dashboard for services, staff, hours, time off, settings and sharing (F0–F3), all in the second, themed design. Next: the owner of this project tries F0–F3 in the browser, then F4.
+**Notes for next session:** Integration tests ran on SQL Server LocalDB via `MAWID_TEST_SQLSERVER` (Docker missing); with Docker running, just `dotnet test` (Testcontainers). Next: test a guest booking with a real email on the host and a password reset, close D0, then frontend F4. Frontend checks (in `frontend/`): `npm run lint`, `typecheck`, `format:check`, `test`, `build`.
 
 ## Day-0 spike (separate prompt, AFTER the backend runs locally and BEFORE the first deployment)
 - [ ] D0 — Throwaway API in `spikes/day0-api/` + `docs/day0-results.md` (spec: `docs/spec/08-deployment-and-day0.md`). **Done when:** it runs locally in Docker and the user has deployed it to MonsterASP and filled the results. **STATUS (2026-12-26):** the spike did its job and was replaced by the real API. Checks 1, 2, 3, 4 (email through the Gmail API), 6, 7 (deploy from GitHub Actions), 8 and 10 PASS; 5 passes for localhost (the Vercel origin waits for the frontend); 9 (30-minute idle) is not measured. See `docs/day0-results.md`.
@@ -29,10 +29,10 @@ Tick a step only when its **Done when** is true (build + tests green, committed)
 
 ## Frontend (phase by phase, user tests each phase in the browser)
 Spec: `docs/spec/09-frontend.md`. One phase per prompt; do not start the next until the user approves.
-- [ ] F0 Scaffold, i18n/RTL, design tokens, API client, warm-up banner, landing page
-- [ ] F1 Public booking flow + manage/cancel page + realtime slots
-- [ ] F2 Owner auth, BFF cookies, onboarding wizard, dashboard shell
-- [ ] F3 Owner management (services, staff, hours, time off, settings)
+- [x] F0 Scaffold, i18n/RTL, design tokens, API client, warm-up banner, landing page
+- [x] F1 Public booking flow + manage/cancel page + realtime slots — checked against a local API with the fake email sender: booking in ar and en at 360 and 1440 px, cancelling in ar at 360 px and en at 1440 px, a second tab losing and regaining the time live, a time taken during review and at the moment of confirming (409), the limit of 3 upcoming bookings, a lost answer (same `Idempotency-Key`, one booking stored), the API down and slow, bad links, no horizontal scroll from 320 to 1920 px. Not checked yet: a real confirmation email on the host, whose cancel link needs the deployed frontend (F6).
+- [x] F2 Owner auth, BFF cookies, onboarding wizard, dashboard shell — checked against a local API with the fake email sender: sign-up to an open shop from zero, wrong password, forgotten password with the emailed link (a used link is refused), signed-out visits return to the page after sign-in, sign-out clears the cookies, one-minute tokens in two tabs open across an expiry (one refresh, both stay signed in), the API down (the session is kept, signing out still works), cookie flags on the production build.
+- [x] F3 Owner management (services, staff, hours, time off, settings) — checked the same way: add, edit, archive and restore a service, staff with services, split shifts with overlap check and copy to other days, time off over a booked day (warning, booking kept), archiving someone with upcoming bookings refused, booking rules and pausing, the public page changing on the next visit, the poster's QR code read back at three sizes. All pages from 320 to 1920 px in ar and en without horizontal scroll, text contrast in light and dark. Not checked: a phone in the hand, a screen reader.
 - [ ] F4 Owner appointments (calendar/list, actions, manual booking, realtime, summary)
 - [ ] F5 Polish (GSAP, a11y, responsive audit, SEO, Playwright smoke)
 - [ ] F6 Ship (Vercel, production smoke, README media, demo script)

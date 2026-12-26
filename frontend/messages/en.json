@@ -1,0 +1,638 @@
+{
+  "common": {
+    "brand": "Mawid",
+    "home": "Home page",
+    "skipToContent": "Skip to content",
+    "switchLanguage": "العربية",
+    "switchLanguageLabel": "View this page in Arabic",
+    "retry": "Try again",
+    "close": "Close",
+    "back": "Back",
+    "waking": "The server is starting up. This can take up to a minute, so keep this page open.",
+    "minutes": "{count, plural, one {{value} minute} other {{value} minutes}}",
+    "hours": "{count, plural, one {{value} hour} other {{value} hours}}",
+    "toDark": "Dark mode",
+    "toLight": "Light mode",
+    "cancel": "Cancel",
+    "loading": "Loading",
+    "days": "{count, plural, one {{value} day} other {{value} days}}"
+  },
+  "metadata": {
+    "title": "Mawid: online appointment booking",
+    "description": "A booking page for your business that shows your real open times, so customers can book at any hour without a call.",
+    "booking": "Book an appointment at {business}",
+    "bookingDescription": "Choose a service and a time that suits you, and book at {business} directly.",
+    "manage": "Your appointment",
+    "register": "Create a booking page for your shop",
+    "login": "Log in",
+    "forgotPassword": "Forgot password",
+    "resetPassword": "New password"
+  },
+  "landing": {
+    "signs": {
+      "salons": "SALON",
+      "clinics": "CLINIC",
+      "tutoring": "TUTORING",
+      "courts": "COURT"
+    },
+    "hero": {
+      "titleFirst": "A full day of bookings.",
+      "titleSecond": "A quiet phone.",
+      "lead": "A booking page in your shop’s name. It shows the times you really have, and customers book at any hour.",
+      "create": "Create your page",
+      "tryDemo": "Try it as a customer",
+      "slider": "Appointment time",
+      "day": "Choose a day",
+      "with": "<service></service> with <staff></staff>",
+      "hint": "Move the sun to pick a free time at <business></business>, our demo salon.",
+      "book": "Book {time}",
+      "loading": "Reading the free times",
+      "unavailable": "The times cannot be shown right now. You can open the salon’s page and book from there.",
+      "empty": "Every time in the next days is booked.",
+      "open": "Open the salon’s page"
+    },
+    "day": {
+      "title": "A whole day at your shop, without picking up the phone",
+      "board": "Today’s schedule",
+      "sample": "Sample dental clinic",
+      "staff": {
+        "first": "Dr. Ahmed",
+        "second": "Dr. Mona",
+        "third": "Dr. Youssef"
+      },
+      "services": {
+        "checkup": "Check-up",
+        "followup": "Follow-up",
+        "cleaning": "Teeth cleaning",
+        "braces": "Braces"
+      },
+      "customers": {
+        "c0": "Sara",
+        "c1": "Karim",
+        "c2": "Hany",
+        "c3": "Nadia",
+        "c4": "Mazen",
+        "c5": "Laila",
+        "c6": "Omar",
+        "c7": "Fady",
+        "c8": "Yassin",
+        "c9": "Hoda",
+        "c10": "Sherif",
+        "c11": "Rania"
+      },
+      "chapters": {
+        "open": {
+          "title": "You open to a day in order",
+          "text": "The bookings that arrived while you slept are already in place: the right doctor, the right time, the right length.",
+          "event": "7 appointments in your schedule before you open the door"
+        },
+        "race": {
+          "title": "One time, one patient",
+          "text": "Two patients chose 12:00 at the same moment. One got it, and the other saw the remaining times straight away.",
+          "event": "Omar booked 12:00, and it left your page"
+        },
+        "cancel": {
+          "title": "A cancellation leaves no gap",
+          "text": "Fady cancelled from the link in his email. The time went back on your page, and Yassin took it.",
+          "event": "Fady cancelled 4:00, and Yassin booked it"
+        },
+        "remind": {
+          "title": "Reminders are not your job",
+          "text": "The day before, each patient gets an email reminder with a link to cancel if plans changed.",
+          "event": "Tomorrow’s reminders reached their owners"
+        },
+        "close": {
+          "title": "You lock the door, booking stays open",
+          "text": "Your page keeps taking appointments all night. Tomorrow you open to a new schedule.",
+          "event": "The day is over, and your page is still taking bookings"
+        }
+      }
+    },
+    "shops": {
+      "title": "Your shop, with your services and prices",
+      "text": "It works for anyone who sees customers by appointment. Pick a trade and watch the shop front change.",
+      "choose": "Choose a trade",
+      "menu": "Sample menu",
+      "salons": {
+        "name": "Salon",
+        "sign": "Elite Salon",
+        "a": "Haircut",
+        "b": "Beard trim",
+        "c": "Colour"
+      },
+      "clinics": {
+        "name": "Clinic",
+        "sign": "Smile Clinic",
+        "a": "Check-up",
+        "b": "Follow-up",
+        "c": "Teeth cleaning"
+      },
+      "tutoring": {
+        "name": "Tutoring",
+        "sign": "Next Step Centre",
+        "a": "Maths lesson",
+        "b": "Physics lesson",
+        "c": "Level test"
+      },
+      "courts": {
+        "name": "Sports court",
+        "sign": "Neighbourhood Court",
+        "a": "Five-a-side match",
+        "b": "Team training",
+        "c": "Tournament day"
+      }
+    },
+    "start": {
+      "title": "Choose your page’s address. The rest takes minutes.",
+      "label": "The address you will send to customers",
+      "placeholder": "my-salon",
+      "submit": "Start",
+      "hint": "Small letters, numbers and hyphens.",
+      "steps": {
+        "services": {
+          "title": "Add your services",
+          "text": "Name, length and price."
+        },
+        "hours": {
+          "title": "Set everyone’s hours",
+          "text": "With breaks and days off."
+        },
+        "share": {
+          "title": "Send the link",
+          "text": "On WhatsApp or Instagram, or as a QR code on the shop door."
+        }
+      }
+    },
+    "faq": {
+      "title": "Before you ask",
+      "items": {
+        "account": {
+          "q": "Does a customer need an account to book?",
+          "a": "No. They enter a name, phone number and email, and book. A confirmation email carries a link to see or cancel the appointment."
+        },
+        "race": {
+          "q": "What if two people choose the same time?",
+          "a": "Only one gets it. The other is told the time was taken, and keeps the details they typed while choosing another."
+        },
+        "cancel": {
+          "q": "Can a customer cancel at the last minute?",
+          "a": "You set the latest time to cancel. After it, the cancel button stops working and the customer sees your phone number."
+        },
+        "rules": {
+          "q": "Do I control when people can book?",
+          "a": "Yes. You set the shortest notice, the furthest day, and each person’s hours and days off. You can also pause bookings with one switch."
+        },
+        "language": {
+          "q": "Does the page work in Arabic?",
+          "a": "Yes. Every page works in Arabic and English, and the confirmation arrives in the language the customer booked in."
+        }
+      }
+    },
+    "closing": {
+      "first": "The shop is closed.",
+      "second": "Booking is open.",
+      "text": "Create your page now, and let tomorrow’s appointments arrive on their own."
+    },
+    "footer": "Mawid is an online booking project. The salon shown is a demo and its details are not real.",
+    "footerLabel": "Footer links",
+    "footerLogin": "Shop owner log in",
+    "footerDemo": "Demo salon"
+  },
+  "booking": {
+    "header": {
+      "accepting": "Taking bookings",
+      "notAccepting": "Bookings paused",
+      "phone": "Phone",
+      "address": "Address"
+    },
+    "closed": {
+      "title": "Online booking is paused",
+      "text": "{business} isn't taking new bookings on this page right now.",
+      "call": "Call <phone></phone>"
+    },
+    "noServices": {
+      "title": "There are no services to book yet",
+      "text": "Come back later or contact {business} directly."
+    },
+    "progress": "Step {current} of {total}",
+    "stepsLabel": "Booking steps",
+    "steps": {
+      "service": "Service",
+      "staff": "Staff",
+      "time": "Time",
+      "details": "Your details",
+      "review": "Review"
+    },
+    "headings": {
+      "service": "What would you like to book?",
+      "staff": "Who would you like to see?",
+      "time": "When suits you?",
+      "details": "Who is the booking for?",
+      "review": "Check your booking"
+    },
+    "summary": {
+      "title": "Your booking",
+      "empty": "Your choices will appear here.",
+      "service": "Service",
+      "staff": "Staff",
+      "date": "Day",
+      "time": "Time",
+      "duration": "Duration",
+      "price": "Price",
+      "name": "Name",
+      "phone": "Mobile",
+      "email": "Email",
+      "notes": "Notes",
+      "edit": "Change",
+      "editLabel": "Change {field}"
+    },
+    "staff": {
+      "any": "Anyone available",
+      "anyHint": "Shows you more times"
+    },
+    "time": {
+      "calendarLabel": "Choose a day",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "pickDay": "Choose a day to see its times.",
+      "timesFor": "Times on {date}",
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "noDays": "There are no open times this month.",
+      "showNextMonth": "Show next month",
+      "noTimes": "This day is now fully booked. Choose another day.",
+      "loadFailed": "The open times couldn't be loaded.",
+      "loading": "Loading the open times",
+      "zone": "All times are in {zone}.",
+      "updated": "The open times changed. There are now {value}.",
+      "taken": "That time was just booked. Choose another from the times that are left.",
+      "outsideWindow": "That time can no longer be booked online. Choose another.",
+      "chosen": "{date} at {time}"
+    },
+    "form": {
+      "name": "Name",
+      "phone": "Mobile number",
+      "phoneHint": "An Egyptian number, such as 01012345678",
+      "email": "Email",
+      "emailHint": "We send the confirmation and cancel link here",
+      "notes": "Notes (optional)",
+      "notesHint": "Anything {business} should know before you arrive",
+      "consent": "We share these details with {business} only to handle your booking. <link>Privacy policy</link>",
+      "next": "Review booking"
+    },
+    "formErrors": {
+      "nameLength": "Enter a name of 2 to 100 characters.",
+      "phoneInvalid": "Enter a valid Egyptian mobile number, such as 01012345678.",
+      "emailInvalid": "Enter a valid email address, such as name@example.com.",
+      "notesLength": "The notes are longer than 500 characters. Shorten them.",
+      "serverRejected": "Check this field and enter it again."
+    },
+    "review": {
+      "cancelPolicy": "You can cancel with the link in your email up to {duration} before the appointment.",
+      "cancelPolicyAnytime": "You can cancel with the link in your email until the appointment starts.",
+      "confirm": "Confirm booking",
+      "confirming": "Confirming your booking"
+    },
+    "done": {
+      "title": "Your booking is confirmed",
+      "text": "We sent the details and a cancel link to <email></email>.",
+      "addToCalendar": "Add to calendar",
+      "manage": "View or cancel booking",
+      "another": "Book another appointment",
+      "eventTitle": "{service} at {business}"
+    }
+  },
+  "manage": {
+    "title": "Your appointment",
+    "loading": "Loading your appointment",
+    "status": {
+      "Confirmed": "Confirmed",
+      "CancelledByCustomer": "Cancelled by you",
+      "CancelledByOwner": "Cancelled by {business}",
+      "Completed": "Completed",
+      "NoShow": "Missed"
+    },
+    "cancelUntil": "You can cancel until {date} at {time}.",
+    "cancelClosed": "The time to cancel here has passed. Contact {business} to make a change.",
+    "cancel": "Cancel appointment",
+    "confirmTitle": "Cancel this appointment?",
+    "confirmText": "{service} on {date} at {time}. The time opens up for someone else and this can't be undone.",
+    "keep": "Keep appointment",
+    "confirmCancel": "Yes, cancel it",
+    "cancelling": "Cancelling the appointment",
+    "cancelledTitle": "Your appointment is cancelled",
+    "bookAgain": "Book a new appointment",
+    "invalidTitle": "This link doesn't open a booking",
+    "invalidText": "Open the full link from your confirmation email. If it still doesn't work, contact the place you booked with.",
+    "failedTitle": "Your appointment couldn't be loaded"
+  },
+  "errors": {
+    "network_error": "The server can't be reached. Check your internet connection and try again.",
+    "unexpected_error": "Something unexpected went wrong. Try again.",
+    "validation_failed": "Some details aren't valid. Check them and try again.",
+    "not_found": "We couldn't find what you're looking for.",
+    "business_inactive": "This place has stopped taking online bookings.",
+    "staff_not_offering_service": "This person no longer offers this service. Choose someone else.",
+    "too_many_upcoming_bookings": "This number already has 3 upcoming bookings here, which is the limit. Cancel one or contact the place.",
+    "cancellation_window_closed": "The time to cancel here has passed. Contact the place to change your appointment.",
+    "invalid_status_transition": "This appointment can't be cancelled because its status has changed.",
+    "concurrency_conflict": "This appointment just changed. Try again.",
+    "invalid_token": "This link doesn't open a booking.",
+    "rate_limited": "Too many attempts in a short time. Wait a few minutes and try again.",
+    "invalid_credentials": "The email or password is wrong.",
+    "account_locked": "Too many wrong attempts. Wait 5 minutes, or choose a new password with \"Forgot your password?\"",
+    "email_taken": "This email already has an account. Log in with it.",
+    "has_upcoming_appointments": "There are confirmed upcoming appointments here. Once they are finished or cancelled, you can archive it.",
+    "slug_taken": "This address is in use. Try another one.",
+    "business_already_exists": "You already have a shop."
+  },
+  "notFound": {
+    "title": "There is no page at this address",
+    "text": "Check that the link matches the one you were given.",
+    "businessTitle": "There is no business at this address",
+    "businessText": "Check the link with the place you want to book."
+  },
+  "errorPage": {
+    "title": "This page couldn't be opened",
+    "text": "The server may be starting up after a quiet period. Try again in a moment."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "day": "How it works",
+    "shops": "Who it is for",
+    "start": "Get started",
+    "faq": "Questions",
+    "login": "Log in",
+    "create": "Create your page",
+    "menu": "Menu",
+    "close": "Close menu"
+  },
+  "owner": {
+    "slug": {
+      "checking": "Checking the address",
+      "free": "This address is free.",
+      "taken": "This address is in use. Try another one.",
+      "unknown": "It could not be checked right now. We will check when the page is created.",
+      "slugFormat": "3 to 40 characters: small letters and numbers, with single hyphens between words.",
+      "slugReserved": "This address is reserved for the site. Try another one."
+    },
+    "link": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "It could not be copied. Select the link and copy it yourself."
+    },
+    "save": {
+      "unsaved": "Unsaved changes",
+      "reset": "Undo",
+      "save": "Save",
+      "pending": "Saving"
+    },
+    "archived": {
+      "restore": "Restore",
+      "restoreName": "Restore {name}"
+    },
+    "shell": {
+      "label": "Dashboard pages",
+      "home": "My shop",
+      "services": "Services",
+      "staff": "Staff",
+      "share": "Share",
+      "settings": "Settings",
+      "viewPage": "Open page",
+      "logout": "Log out"
+    },
+    "onboarding": {
+      "title": "Put up your sign",
+      "text": "This is what customers see at the top of your booking page.",
+      "name": "Shop name",
+      "slug": "Page address",
+      "slugHint": "Small English letters, numbers and hyphens.",
+      "slugFinal": "It can't be changed later.",
+      "phone": "Shop phone (optional)",
+      "phoneHint": "Shown to customers so they can call you if needed.",
+      "address": "Shop address (optional)",
+      "submit": "Create page",
+      "pending": "Creating page",
+      "yourShop": "Your shop",
+      "notOpenYet": "Not open yet"
+    },
+    "home": {
+      "setupTitle": "{count, plural, one {One step until you open} other {{value} steps until you open}}",
+      "setupText": "Welcome, {name}. Each step lifts the shutter, and when they are all done your customers can book.",
+      "openTitle": "Your shop is open for booking",
+      "openText": "Everything is ready. Send customers the link so they can start booking.",
+      "pausedTitle": "Booking is paused",
+      "pausedText": "Your page works, but it doesn't take new appointments until you turn booking on.",
+      "linkTitle": "Your page link",
+      "linkText": "It opens in Arabic on any phone, and customers can switch to English.",
+      "shareIt": "Share the page",
+      "resume": "Turn booking on",
+      "viewPage": "Open page",
+      "done": "Done",
+      "open": "Open for booking",
+      "paused": "Booking paused",
+      "notOpenYet": "Not open yet",
+      "more": "and {value} more",
+      "steps": {
+        "services": {
+          "title": "Add your services",
+          "text": "Name, duration and price."
+        },
+        "staff": {
+          "title": "Add who provides them",
+          "text": "You, or anyone who works with you."
+        },
+        "hours": {
+          "title": "Set working hours",
+          "text": "Free times are worked out from them."
+        }
+      }
+    },
+    "services": {
+      "title": "Services",
+      "text": "What customers choose from when they open your page.",
+      "add": "Add service",
+      "edit": "Edit service",
+      "editName": "Edit {name}",
+      "name": "Service name",
+      "duration": "Duration",
+      "price": "Price in EGP",
+      "priceHint": "Enter 0 if it's free.",
+      "description": "Short description (optional)",
+      "descriptionHint": "One line that helps customers choose.",
+      "saved": "{name} saved",
+      "emptyTitle": "Your menu is empty",
+      "emptyText": "Add your first service with its price and duration to show it on your page.",
+      "archive": "Archive",
+      "archiveName": "Archive {name}",
+      "archiveTitle": "Archive {name}?",
+      "archiveText": "It disappears from the booking page and stays in past appointments. You can restore it at any time.",
+      "archiving": "Archiving",
+      "archived": "{name} archived",
+      "archivedTitle": "Archived services",
+      "restored": "{name} is back on your page"
+    },
+    "staff": {
+      "title": "Staff",
+      "text": "Who provides the services, each with their own hours and time off.",
+      "add": "Add person",
+      "edit": "Edit details",
+      "name": "Name",
+      "nameHint": "As customers see it when booking.",
+      "phone": "Phone number (optional)",
+      "phoneHint": "Only for you. Customers never see it.",
+      "servicesLabel": "Services they provide",
+      "saved": "{name} saved",
+      "emptyTitle": "Who works at the shop?",
+      "emptyText": "Add yourself if you work alone. Every booking is with one person.",
+      "noServices": "No services chosen",
+      "noHours": "No working hours set",
+      "servicesCount": "{count, plural, one {{value} service} other {{value} services}}",
+      "daysCount": "{count, plural, one {Works {value} day a week} other {Works {value} days a week}}",
+      "servicesTitle": "Services",
+      "servicesText": "Customers can choose this person for these services only.",
+      "servicesSaved": "Services saved",
+      "addServicesFirst": "Add the shop's services first",
+      "hoursTitle": "Working hours",
+      "hoursText": "They repeat every week. Appointments already booked don't change.",
+      "timeOffTitle": "Time off",
+      "timeOffText": "Days without bookings, whatever the working hours are.",
+      "archive": "Archive",
+      "archiveTitle": "Archive {name}?",
+      "archiveText": "They disappear from the booking page and their past appointments stay. You can restore them at any time.",
+      "archiving": "Archiving",
+      "archived": "{name} archived",
+      "archivedTitle": "Archived staff",
+      "restored": "{name} is back on your page",
+      "isArchived": "This person is archived and customers don't see them. Restore them from the staff page.",
+      "notFound": "We couldn't find this person",
+      "notFoundText": "The link may have changed. Go back to the staff list."
+    },
+    "hours": {
+      "works": "Works on {day}",
+      "off": "Day off",
+      "from": "{day}: from",
+      "to": "{day}: to",
+      "add": "Another period",
+      "remove": "Remove the {day} period starting at {from}",
+      "removeShort": "Remove period",
+      "order": "The end must be after the start.",
+      "overlap": "This period overlaps another one on the same day.",
+      "copyShort": "Copy to other days",
+      "copyTitle": "Copy {day} hours",
+      "copyText": "They replace the hours of the days you choose.",
+      "copy": "Copy",
+      "emptyText": "No hours yet, so no times are offered for booking.",
+      "fill": "Saturday to Thursday, 10 to 6",
+      "saved": "Working hours saved"
+    },
+    "timeOff": {
+      "empty": "No upcoming time off.",
+      "from": "First day",
+      "to": "Last day (optional)",
+      "toHint": "Leave it empty for a single day.",
+      "reason": "Reason (optional)",
+      "reasonHint": "Only for you. Customers never see it.",
+      "add": "Add time off",
+      "adding": "Adding",
+      "saved": "Time off added",
+      "remove": "Remove",
+      "removeName": "Remove time off on {dates}",
+      "removeTitle": "Remove this time off?",
+      "removeText": "These days become bookable again, within the working hours.",
+      "removing": "Removing",
+      "removed": "Time off removed",
+      "conflicts": "{count, plural, one {There is {value} confirmed appointment on these days} other {There are {value} confirmed appointments on these days}}. Time off only stops new bookings. It doesn't cancel existing appointments."
+    },
+    "settings": {
+      "title": "Settings",
+      "accepting": "Take bookings",
+      "acceptingOn": "The shop is taking bookings",
+      "acceptingOff": "Booking is paused",
+      "acceptingOnText": "Pause it at any time. Existing appointments aren't affected.",
+      "acceptingOffText": "Your page shows your phone number instead of times. Existing appointments stay as they are.",
+      "detailsTitle": "Shop details",
+      "name": "Shop name",
+      "description": "About the shop",
+      "descriptionHint": "Shown under the name on the booking page.",
+      "phone": "Shop phone",
+      "address": "Shop address",
+      "link": "The page address <link></link> is fixed and can't change.",
+      "rulesTitle": "Booking rules",
+      "minNotice": "Shortest notice before an appointment",
+      "minNoticeHint": "Customers can't book a time closer than this.",
+      "maxAdvance": "How far ahead customers can book",
+      "maxAdvanceHint": "Counted from today.",
+      "cutoff": "Last moment a customer can cancel",
+      "cutoffHint": "This long before the appointment, their cancel button stops working.",
+      "none": "No limit",
+      "saved": "Settings saved"
+    },
+    "share": {
+      "title": "Share your page",
+      "text": "A link to send, and a code to scan at the door.",
+      "linkTitle": "Link",
+      "message": "Book your appointment at {name} here: {link}",
+      "whatsapp": "Send on WhatsApp",
+      "viewPage": "Open page",
+      "posterTitle": "Poster for the door",
+      "posterText": "Print it and hang it up. Customers scan the code with their phone camera and the booking page opens.",
+      "download": "Download poster",
+      "downloadFailed": "The image could not be prepared. Try again.",
+      "posterLabel": "Poster for {name} with the QR code of its booking page",
+      "call": "Scan and book your time"
+    }
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "fullName": "Your name",
+    "passwordHint": "At least 8 characters, with at least one number.",
+    "showPassword": "Show password",
+    "backToLogin": "Back to log in",
+    "login": {
+      "title": "Open your shop",
+      "submit": "Log in",
+      "pending": "Logging in",
+      "forgot": "Forgot your password?",
+      "noAccount": "No account yet? <link>Create your page</link>",
+      "ended": "Your session has ended. Log in to carry on where you stopped.",
+      "reset": "Your password has changed. Log in with it now."
+    },
+    "register": {
+      "title": "Create your account",
+      "text": "Next, you name your shop and choose the address of its page.",
+      "submit": "Create account",
+      "pending": "Creating account",
+      "haveAccount": "Have an account? <link>Log in</link>"
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "text": "Enter your email and we will send you a link to choose a new one.",
+      "submit": "Send link",
+      "pending": "Sending",
+      "sent": "If <email></email> has an account, a message with the link will arrive in a few minutes. The link works for one hour. Nothing there? Check your spam folder."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "submit": "Save password",
+      "pending": "Saving",
+      "invalid": "This link has expired or was already used. Ask for a new one.",
+      "askAgain": "Ask for a new link"
+    }
+  },
+  "formErrors": {
+    "nameLength": "Enter a name of 2 to 100 characters.",
+    "emailInvalid": "Enter a valid email address, such as name@example.com.",
+    "passwordRequired": "Enter your password.",
+    "passwordRules": "Choose a password of at least 8 characters, with at least one number.",
+    "serverRejected": "Check this field and enter it again.",
+    "price": "Enter a price from 0 to 100000, with at most two decimals.",
+    "dateRequired": "Choose the first day.",
+    "datePast": "Choose today or a later day.",
+    "dateOrder": "The last day can't be before the first.",
+    "dateRange": "One time off can cover at most 366 days."
+  }
+}

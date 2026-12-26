@@ -1,0 +1,201 @@
+/* One street, two palettes. Changing the tone fades every fill, so evening falls instead of switching on. */
+.st {
+  --ink: #1b2d5e;
+  --glass: #bfe5f8;
+  --glass-off: #a9d3ea;
+  --shine: #e6f6fe;
+  --paper: #ffffff;
+  --sign: #ffffff;
+  --salon: #ffd8c4;
+  --salon-b: #f6b99d;
+  --clinic: #dff3ec;
+  --clinic-b: #b5ddcf;
+  --tutor: #ffe39a;
+  --roof: #e2763f;
+  --block: #cfe4f1;
+  --awning-a: #fb7457;
+  --awning-b: #fff6ec;
+  --coral: #fb7457;
+  --primary: #2d57c9;
+  --sun: #ffb930;
+  --leaf-a: #35a37e;
+  --leaf-b: #268566;
+  --trunk: #8b6650;
+  --ground: #dbe6ee;
+  --kerb: #b9ccd9;
+  --mesh: #8fa9c2;
+  --goal: #ffffff;
+  --shutter: #c3d0dd;
+  --shutter-line: #9fb1c4;
+  --bulb: #fff4cf;
+  --beam: 0;
+}
+
+[data-tone="night"] .st,
+.dark [data-tone="auto"] .st {
+  --ink: #101a3f;
+  --glass: #ffd56a;
+  --glass-off: #36477f;
+  --shine: #ffe9ae;
+  --paper: #e8ecfa;
+  --sign: #ffe7a6;
+  --salon: #8a5a6e;
+  --salon-b: #6d4560;
+  --clinic: #426f86;
+  --clinic-b: #33596f;
+  --tutor: #8d7258;
+  --roof: #7a4149;
+  --block: #26356f;
+  --awning-a: #d5604f;
+  --awning-b: #d9cfd4;
+  --coral: #c4564a;
+  --primary: #3f62c4;
+  --leaf-a: #23685f;
+  --leaf-b: #1a5150;
+  --trunk: #4d3c4a;
+  --ground: #1a2553;
+  --kerb: #2c3a73;
+  --mesh: #5a6ca6;
+  --goal: #d5dcf5;
+  --shutter: #55648f;
+  --shutter-line: #42507a;
+  --bulb: #fff0b8;
+  --beam: 0.2;
+}
+
+.st * {
+  transition:
+    fill 900ms ease,
+    stroke 900ms ease;
+}
+
+.st-ink {
+  fill: var(--ink);
+}
+.st-glass {
+  fill: var(--glass);
+}
+.st-glass-off {
+  fill: var(--glass-off);
+}
+.st-shine {
+  fill: var(--shine);
+}
+.st-paper {
+  fill: var(--paper);
+}
+.st-salon {
+  fill: var(--salon);
+}
+.st-salon-b {
+  fill: var(--salon-b);
+}
+.st-clinic {
+  fill: var(--clinic);
+}
+.st-clinic-b {
+  fill: var(--clinic-b);
+}
+.st-tutor {
+  fill: var(--tutor);
+}
+.st-roof {
+  fill: var(--roof);
+}
+.st-block {
+  fill: var(--block);
+}
+.st-awning-a {
+  fill: var(--awning-a);
+}
+.st-awning-b {
+  fill: var(--awning-b);
+}
+.st-coral {
+  fill: var(--coral);
+}
+.st-primary {
+  fill: var(--primary);
+}
+.st-sun {
+  fill: var(--sun);
+}
+.st-leaf-a {
+  fill: var(--leaf-a);
+}
+.st-leaf-b {
+  fill: var(--leaf-b);
+}
+.st-trunk {
+  fill: var(--trunk);
+}
+.st-ground {
+  fill: var(--ground);
+}
+.st-kerb {
+  fill: var(--kerb);
+}
+.st-mesh {
+  stroke: var(--mesh);
+}
+.st-goal {
+  stroke: var(--goal);
+}
+.st-hand {
+  stroke: var(--ink);
+}
+.st-shutter-face {
+  fill: var(--shutter);
+}
+.st-shutter-line {
+  fill: var(--shutter-line);
+}
+.st-bulb {
+  fill: var(--bulb);
+}
+.st-beam {
+  fill: #ffe08a;
+  opacity: var(--beam);
+  transition: opacity 900ms ease;
+}
+.st-sign {
+  fill: var(--sign);
+  font-family: var(--font-alexandria);
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.st-shutter {
+  transform-box: fill-box;
+  transform-origin: top;
+}
+[data-shutters="open"] .st-shutter {
+  transform: scaleY(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .st-shutter {
+    transition: transform 1100ms cubic-bezier(0.65, 0, 0.2, 1);
+  }
+  .st-shutter:nth-of-type(1) {
+    transition-delay: 150ms;
+  }
+  .st-pole {
+    animation: st-pole 2.6s linear infinite;
+  }
+  .st-ball {
+    transform-box: fill-box;
+    animation: st-ball 1.9s cubic-bezier(0.3, 0, 0.7, 1) infinite alternate;
+  }
+}
+
+@keyframes st-pole {
+  to {
+    transform: translateY(-52px);
+  }
+}
+@keyframes st-ball {
+  to {
+    transform: translateY(-26px);
+  }
+}

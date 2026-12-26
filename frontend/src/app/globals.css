@@ -1,0 +1,252 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-alexandria);
+  --font-sans: var(--font-plex);
+  --color-tint: var(--tint);
+  --color-tint-foreground: var(--tint-foreground);
+  --color-sun: var(--sun);
+  --color-sun-foreground: var(--sun-foreground);
+  --color-coral: var(--coral);
+  --color-leaf: var(--leaf);
+  --color-ring: var(--ring);
+  --shadow-card: var(--card-shadow);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+
+  /* A working day: sky and white by day, navy ink, one cobalt for actions, the sun for the action that matters most. */
+  --background: oklch(0.984 0.008 235);
+  --foreground: oklch(0.29 0.075 268);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.29 0.075 268);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.29 0.075 268);
+  --primary: oklch(0.45 0.165 264);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.945 0.026 238);
+  --secondary-foreground: oklch(0.33 0.09 266);
+  --muted: oklch(0.957 0.016 238);
+  --muted-foreground: oklch(0.49 0.05 262);
+  --accent: oklch(0.945 0.026 238);
+  --accent-foreground: oklch(0.33 0.09 266);
+  --tint: oklch(0.935 0.036 238);
+  --tint-foreground: oklch(0.39 0.14 264);
+  --sun: oklch(0.835 0.158 80);
+  --sun-foreground: oklch(0.27 0.075 268);
+  --coral: oklch(0.72 0.165 34);
+  --leaf: oklch(0.52 0.105 165);
+  --destructive: oklch(0.54 0.19 25);
+  --border: oklch(0.9 0.022 240);
+  --input: oklch(0.63 0.045 255);
+  --ring: oklch(0.6 0.15 262);
+  --card-shadow:
+    0 2px 4px oklch(0.35 0.08 265 / 5%),
+    0 18px 40px -18px oklch(0.35 0.1 265 / 26%);
+  --radius: 0.875rem;
+}
+
+/* The same street at night: navy sky, and the lamp light takes over from cobalt. */
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.215 0.052 270);
+  --foreground: oklch(0.95 0.012 250);
+  --card: oklch(0.262 0.058 269);
+  --card-foreground: oklch(0.95 0.012 250);
+  --popover: oklch(0.285 0.06 269);
+  --popover-foreground: oklch(0.95 0.012 250);
+  --primary: oklch(0.84 0.14 82);
+  --primary-foreground: oklch(0.25 0.065 268);
+  --secondary: oklch(0.335 0.064 267);
+  --secondary-foreground: oklch(0.95 0.012 250);
+  --muted: oklch(0.305 0.06 268);
+  --muted-foreground: oklch(0.78 0.035 255);
+  --accent: oklch(0.345 0.066 267);
+  --accent-foreground: oklch(0.96 0.012 250);
+  --tint: oklch(0.355 0.076 264);
+  --tint-foreground: oklch(0.89 0.06 240);
+  --sun: oklch(0.84 0.14 82);
+  --sun-foreground: oklch(0.25 0.065 268);
+  --coral: oklch(0.74 0.14 34);
+  --leaf: oklch(0.78 0.11 165);
+  --destructive: oklch(0.76 0.13 25);
+  --border: oklch(0.37 0.06 267);
+  --input: oklch(0.6 0.055 262);
+  --ring: oklch(0.8 0.12 82);
+  --card-shadow:
+    0 2px 4px oklch(0.1 0.04 270 / 25%),
+    0 18px 40px -18px oklch(0.08 0.04 270 / 60%);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply flex min-h-dvh flex-col bg-background text-base leading-relaxed text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  h1,
+  h2 {
+    @apply font-heading;
+  }
+  /* Anchors land below the floating navigation bar. */
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+}
+
+/* The one entrance used across the site: content settles into place once, slightly staggered with --order. */
+@utility settle {
+  animation: settle 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--order, 0) * 80ms);
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:root {
+  interpolate-size: allow-keywords;
+}
+
+/* The reading position, drawn as the sun crossing the navigation bar. */
+@supports (animation-timeline: scroll()) {
+  .nav-bar::after {
+    content: "";
+    position: absolute;
+    inset-inline: 1.25rem;
+    bottom: -0.3rem;
+    height: 0.6rem;
+    background: radial-gradient(
+        circle at 0.3rem 50%,
+        var(--sun) 0.3rem,
+        transparent 0.32rem
+      )
+      no-repeat;
+    pointer-events: none;
+    animation: nav-sun linear both;
+    animation-timeline: scroll(root);
+  }
+  .nav-bar {
+    position: relative;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+  [dir="rtl"] .nav-bar::after {
+    scale: -1 1;
+    animation-name: nav-sun-rtl;
+  }
+}
+@keyframes nav-sun {
+  to {
+    transform: translateX(calc(100% - 0.6rem));
+  }
+}
+@keyframes nav-sun-rtl {
+  to {
+    transform: translateX(calc(100% - 0.6rem));
+  }
+}
+
+/* The sky behind a shop front, by day and by night. */
+.shop-sky {
+  background: linear-gradient(#a9dcf7, #dff3fd);
+}
+.dark .shop-sky {
+  background: linear-gradient(#111b47, #2b3c86);
+}
+
+/* A confirmed booking: the sun comes up over the hill, once. */
+.done-sun {
+  position: absolute;
+  bottom: 1.1rem;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin-left: -2.75rem;
+  border-radius: 50%;
+  background: #ffbe3d;
+  color: oklch(0.27 0.075 268);
+  box-shadow: 0 0 0 1rem #ffd87359;
+  animation: sunrise 1100ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes sunrise {
+  from {
+    transform: translateY(6.5rem);
+  }
+}
+
+/* The shutter of the owner's shop. It rises as the shop gets ready. */
+.facade-shutter {
+  transform-origin: top;
+  background: repeating-linear-gradient(#c3d0dd 0 13px, #9fb1c4 13px 16px);
+  transition: transform 1000ms cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+/* A day from midnight to midnight, the same in both reading directions. */
+.day-track {
+  background: linear-gradient(
+    90deg,
+    #26356f,
+    #26356f 18%,
+    #a9dcf7 30%,
+    #c9eafb 50%,
+    #a9dcf7 70%,
+    #26356f 82%,
+    #26356f
+  );
+}

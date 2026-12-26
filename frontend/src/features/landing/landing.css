@@ -1,0 +1,211 @@
+/* ---- First screen: four skies stacked, only their opacity changes ---- */
+.hero {
+  --hero-ink: oklch(0.27 0.075 268);
+  color: var(--hero-ink);
+  transition: color 450ms ease 150ms;
+}
+.hero[data-sky="night"] {
+  --hero-ink: oklch(0.98 0.008 250);
+}
+.hero-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.hero-morning {
+  background: linear-gradient(#a9dcf7, #d5effc 48%, #ffeeda 82%);
+}
+.hero-noon {
+  background: linear-gradient(#8ccff5, #c4e9fb 52%, #ecf8fe 84%);
+}
+.hero-dusk {
+  background: linear-gradient(#a8d2ee, #ffdfb8 46%, #ffb48e 84%);
+}
+.hero-night {
+  background: linear-gradient(#111b47, #22347a 55%, #51579f 86%);
+}
+/* Stars belong to the night sky, so they fade with it. */
+.hero-night::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 45%;
+  background-image:
+    radial-gradient(circle, #fff 1.4px, transparent 1.8px),
+    radial-gradient(circle, #ffe9b0 1.8px, transparent 2.2px),
+    radial-gradient(circle, #cfdcff 1px, transparent 1.4px);
+  background-size:
+    230px 190px,
+    370px 260px,
+    130px 150px;
+  background-position:
+    30px 40px,
+    160px 90px,
+    70px 20px;
+}
+.hero[data-sky="morning"] .hero-morning,
+.hero[data-sky="noon"] .hero-noon,
+.hero[data-sky="dusk"] .hero-dusk,
+.hero[data-sky="night"] .hero-night {
+  opacity: 1;
+}
+
+.sky-cloud {
+  fill: #fff;
+  opacity: 0.85;
+  transition: opacity 900ms ease;
+}
+[data-sky="dusk"] .sky-cloud {
+  opacity: 0.6;
+}
+[data-sky="night"] .sky-cloud {
+  opacity: 0.07;
+}
+
+.hero-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: var(--hero-ink);
+  opacity: 0.34;
+  transition: background-color 450ms ease;
+}
+
+.hero-sun {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.hero-disc,
+.hero-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.hero-disc {
+  display: grid;
+  place-items: center;
+  width: 5.9rem;
+  height: 5.9rem;
+  background: #ffbe3d;
+  color: oklch(0.27 0.075 268);
+  font-family: var(--font-alexandria);
+  font-size: 1.02rem;
+  font-weight: 700;
+  pointer-events: auto;
+  cursor: grab;
+  transition:
+    background-color 900ms ease,
+    scale 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-disc:hover {
+  scale: 1.06;
+}
+.hero-disc:active {
+  cursor: grabbing;
+  scale: 1.1;
+}
+.hero-glow {
+  width: 17rem;
+  height: 17rem;
+  background: radial-gradient(closest-side, #ffd873b8, #ffd87300);
+}
+[data-sky="dusk"] .hero-disc {
+  background: #ff9e57;
+}
+[data-sky="night"] .hero-disc {
+  background: #f6efd6;
+}
+[data-sky="night"] .hero-glow {
+  opacity: 0.35;
+}
+.peer:focus-visible ~ .hero-sun .hero-disc {
+  outline: 4px solid var(--hero-ink);
+  outline-offset: 4px;
+}
+@media (min-width: 40rem) {
+  .hero-disc {
+    width: 7.5rem;
+    height: 7.5rem;
+    font-size: 1.3rem;
+  }
+  .hero-glow {
+    width: 24rem;
+    height: 24rem;
+  }
+}
+
+/* The street continues under the booking bar. */
+.hero-ground {
+  background: #dbe6ee;
+  transition: background-color 900ms ease;
+}
+[data-tone="night"] .hero-ground {
+  background: #1a2553;
+}
+
+/* ---- The working day: the page's ground goes from morning to late afternoon while it is read ---- */
+.day-ground {
+  background: linear-gradient(#dbe6ee, #eaf4fb 9rem, #fff 45%, #ffeeda);
+}
+.dark .day-ground {
+  background: linear-gradient(#1a2553, var(--background) 12rem);
+}
+.day-entry {
+  transition:
+    opacity 350ms ease,
+    transform 550ms cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+.day-entry[data-shown="false"] {
+  opacity: 0;
+  transform: scale(0.7);
+}
+.day-event {
+  animation: rise 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.day-chapter {
+  transition: opacity 400ms ease;
+}
+@media (min-width: 64rem) {
+  .day-chapter[data-active="false"] {
+    opacity: 0.45;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* ---- The shop that changes trade ---- */
+.shop-wall {
+  background: var(--wall);
+  transition: background-color 500ms ease;
+}
+.shop-shutter {
+  transform: scaleY(0);
+  transform-origin: top;
+  background: repeating-linear-gradient(#c3d0dd 0 13px, #9fb1c4 13px 16px);
+}
+
+.faq::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    content-visibility 350ms allow-discrete;
+}
+.faq[open]::details-content {
+  height: auto;
+}
+
+.closing .st-shutter {
+  transition: none;
+}

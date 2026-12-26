@@ -10,8 +10,9 @@ customers see only **free** times and book in seconds, and a dashboard where the
 schedules and appointments. Double booking is prevented **by the database**, not by hope: two people can never hold the
 same staff time, even under perfect concurrency.
 
-> The backend is complete and tested. The Next.js frontend (Arabic-first, RTL) is built phase by phase on top of the
-> committed [`docs/openapi.json`](docs/openapi.json) contract.
+> The backend is complete and live. The Next.js frontend (Arabic-first, RTL) in [`frontend/`](frontend) is built phase by
+> phase on top of the committed [`docs/openapi.json`](docs/openapi.json) contract: the landing page, the booking flow, the
+> manage/cancel page, owner sign-in and shop setup are done; the owner's appointment calendar comes next.
 
 **Live demo:** _coming with the frontend phase_ · **API docs (Scalar):** <https://mawid-day0.runasp.net/docs> ·
 **Demo owner:** `demo@mawid.app` / `Demo@12345` (public demo data; anyone can change it)
@@ -38,13 +39,14 @@ same staff time, even under perfect concurrency.
   Real time is an enhancement — every client works with REST alone.
 - **Sleep-proof operations:** no always-on worker. Reminders (24 h before), email delivery retries and purges run in an
   idempotent endpoint triggered hourly by GitHub Actions.
-- **Bilingual:** Arabic (default) and English emails and error codes; the frontend localizes with RTL support.
+- **Bilingual:** Arabic (default, right to left) and English pages, emails and error messages; light and dark themes.
 
 ## Tech stack
 
 | Area | Choice |
 |---|---|
 | Backend | .NET 10, ASP.NET Core controllers, **Onion architecture**, EF Core 10 + **SQL Server** |
+| Frontend | Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, TanStack Query, React Hook Form + Zod, next-intl, API types generated from OpenAPI |
 | Auth | ASP.NET Core Identity + JWT (15 min) + rotating refresh tokens with reuse detection; HMAC guest links |
 | Validation / time | FluentValidation, NodaTime (time zones only) |
 | Real time / docs / logs | SignalR, built-in OpenAPI + Scalar, Serilog |
@@ -137,6 +139,15 @@ Everything has a development-only default; copy [`.env.example`](.env.example) t
 | OpenAPI document | http://localhost:8080/openapi/v1.json |
 | Liveness (no database) | http://localhost:8080/health |
 | Demo owner | `demo@mawid.app` / `Demo@12345` |
+
+Then start the website (Node.js 22.18 or newer) and open <http://localhost:3000>:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
 Try it end to end (PowerShell or bash) with the smoke script, which registers an owner, configures a business, books and
 cancels:
@@ -241,5 +252,7 @@ at `/docs` for the interactive reference.
 
 - [x] Backend: booking engine, owner management, auth, email outbox, jobs, SignalR, tests, CI
 - [x] Day-0 hosting spike (prove the free host runs the design) and first deployment
-- [ ] Frontend phases F0–F6 (Next.js, Arabic/RTL, booking flow, owner dashboard, polish, ship)
+- [x] Frontend F0–F1: landing page, booking flow with live times, manage/cancel page (Arabic/RTL and English)
+- [x] Frontend F2–F3: owner sign-in with httpOnly cookies, shop setup, services, staff, hours, time off, settings, QR poster
+- [ ] Frontend F4–F6: appointment calendar, polish, ship
 - [ ] Phase 2: payments/deposits (Paymob), staff logins, customer accounts, SMS/WhatsApp, recurring bookings, branches
