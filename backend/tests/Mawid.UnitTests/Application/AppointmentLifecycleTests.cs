@@ -205,7 +205,11 @@ public sealed class AppointmentLifecycleTests
     public async Task A_row_version_conflict_maps_to_concurrency_conflict()
     {
         var (_, booking) = await BookedAsync();
-        _app.Store.BeforeSave = () => throw new ConcurrencyConflictException(new InvalidOperationException("stale"));
+        _app.Store.BeforeSave = () =>
+        {
+            _app.Store.Appointments.Clear(); // the row is no longer what this request loaded
+            throw new ConcurrencyConflictException(new InvalidOperationException("stale"));
+        };
 
         var result = await _app.OwnerAppointments.CancelAsync(booking.Id, new CancelAppointmentRequest(null, "AAAAAAAAB9E="), default);
 

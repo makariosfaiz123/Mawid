@@ -21,4 +21,5 @@ public enum EmailKind : byte
     CancellationByCustomer = 1,
     CancellationByOwner = 2,
     Reminder = 3,
+    PasswordReset = 4,
 }

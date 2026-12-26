@@ -175,7 +175,12 @@ public sealed class BookingService(
         }
         catch (ConcurrencyConflictException)
         {
-            return Errors.ConcurrencyConflict();
+            // A double click is not a conflict: when the parallel request also cancelled, the goal is met.
+            unitOfWork.DiscardChanges();
+            var current = await appointments.GetByIdAsync(id, cancellationToken);
+            return current?.Status == AppointmentStatus.CancelledByCustomer
+                ? current.ToPublicDto(business, staffName, now)
+                : Errors.ConcurrencyConflict();
         }
 
         await notifications.AfterCancelledAsync(

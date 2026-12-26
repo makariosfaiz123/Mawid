@@ -1,6 +1,7 @@
 using Mawid.Application.Abstractions;
 using Mawid.Application.Common;
 using Mawid.Application.Dtos;
+using Mawid.Application.Validation;
 using Mawid.Domain.Repositories;
 using Mawid.Domain.Scheduling;
 
@@ -25,6 +26,11 @@ public sealed class DashboardService(
         if (business.IsFailure)
         {
             return business.Error!;
+        }
+
+        if (Rules.CheckDates(("from", from), ("to", to)) is { } unsupported)
+        {
+            return unsupported;
         }
 
         var zone = BusinessTime.GetZone(business.Value.TimeZoneId);

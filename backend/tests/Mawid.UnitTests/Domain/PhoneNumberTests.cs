@@ -13,6 +13,9 @@ public sealed class PhoneNumberTests
     [InlineData("(010) 1234 5678", "+201012345678")]
     [InlineData("01212345678", "+201212345678")]
     [InlineData("01512345678", "+201512345678")]
+    [InlineData("٠١٠١٢٣٤٥٦٧٨", "+201012345678")]
+    [InlineData("۰۱۰۱۲۳۴۵۶۷۸", "+201012345678")]
+    [InlineData("010١٢٣٤٥٦٧٨", "+201012345678")]
     public void Valid_numbers_are_normalized(string input, string expected)
     {
         PhoneNumber.TryParse(input, out var canonical).ShouldBeTrue();
@@ -31,6 +34,7 @@ public sealed class PhoneNumberTests
     [InlineData("010123456789")]
     [InlineData("+200101234567")]
     [InlineData("1012345678")]
+    [InlineData("०१०१२३४५६७८")]
     public void Invalid_numbers_are_rejected(string input)
     {
         PhoneNumber.TryParse(input, out var canonical).ShouldBeFalse();

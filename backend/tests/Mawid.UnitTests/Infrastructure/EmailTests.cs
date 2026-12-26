@@ -59,6 +59,21 @@ public sealed class EmailTemplateTests
         en.ShouldContain("text-align:left");
     }
 
+    [Theory]
+    [InlineData("en", "dir=\"ltr\"", "for 60 minutes")]
+    [InlineData("ar", "dir=\"rtl\"", "ولمدة 60 دقيقة")]
+    public void The_password_reset_email_has_the_link_the_lifetime_and_encoded_names(string language, string dir, string lifetime)
+    {
+        var email = _renderer.RenderPasswordReset(new PasswordResetEmailModel(
+            language, "<b>Omar</b>", "https://web.test/reset-password#token=a.b", 60));
+
+        email.HtmlBody.ShouldContain(dir);
+        email.HtmlBody.ShouldContain(lifetime);
+        email.HtmlBody.ShouldContain("href=\"https://web.test/reset-password#token=a.b\"");
+        email.HtmlBody.ShouldContain("&lt;b&gt;Omar&lt;/b&gt;");
+        email.HtmlBody.ShouldNotContain("<b>Omar");
+    }
+
     [Fact]
     public void Every_dynamic_value_is_html_encoded()
     {

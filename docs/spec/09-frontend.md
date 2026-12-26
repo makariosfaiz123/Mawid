@@ -29,7 +29,7 @@ Route `/{locale}/b/[slug]`: business header (name, address, phone, open/closed s
 **Accept:** full booking against the seeded demo business works in ar and en, on 360 px and 1440 px; two browser tabs: booking in one removes the slot in the other without refresh; confirmation email visible in API logs (Fake sender) or real inbox; cancel works.
 
 ### F2 — Owner auth & shell
-Register/login pages (Zod), BFF cookie handlers, refresh logic, logout, route protection, onboarding wizard (create business: name, slug with availability hint, phone, address) shown when `hasBusiness=false`, dashboard layout (sidebar on desktop, bottom navigation on mobile), copyable public link.
+Register/login pages (Zod), forgot-password and `/{lang}/reset-password#token=…` pages (the emailed link opens the second one), BFF cookie handlers, refresh logic, logout, route protection, onboarding wizard (create business: name, slug with availability hint, phone, address) shown when `hasBusiness=false`, dashboard layout (sidebar on desktop, bottom navigation on mobile), copyable public link.
 **Accept:** register → onboarding → empty dashboard; refresh token rotation works across tab reloads; logout clears cookies; unauthenticated access redirects to login.
 
 ### F3 — Owner management

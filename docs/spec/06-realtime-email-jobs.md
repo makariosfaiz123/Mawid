@@ -38,6 +38,7 @@ Four kinds × two languages (`ar` with `dir="rtl"`, `en`). Content: business nam
 - `CancellationByCustomer` — "You cancelled your appointment" (receipt).
 - `CancellationByOwner` — "Your appointment was cancelled by {business}" + reason if given + link to rebook `/b/{slug}`.
 - `Reminder` — "Reminder: your appointment tomorrow" + manage link.
+`PasswordReset` (ar/en) is an account email without appointment data: greeting, reset link, lifetime note. An unsent one is dropped once its link has expired.
 Inline CSS only, single-column, 600 px max, readable without images. Encode all dynamic values.
 
 ## Jobs — `POST /internal/jobs/run`

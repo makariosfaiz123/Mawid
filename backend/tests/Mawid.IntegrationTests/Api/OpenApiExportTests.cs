@@ -71,6 +71,7 @@ public sealed class OpenApiExportTests
             "POST /api/v1/public/appointments/{id}/cancel",
             "POST /api/v1/auth/register", "POST /api/v1/auth/login", "POST /api/v1/auth/refresh",
             "POST /api/v1/auth/logout", "GET /api/v1/auth/me",
+            "POST /api/v1/auth/forgot-password", "POST /api/v1/auth/reset-password",
             "POST /api/v1/owner/business", "GET /api/v1/owner/business", "PUT /api/v1/owner/business",
             "GET /api/v1/owner/services", "POST /api/v1/owner/services",
             "PUT /api/v1/owner/services/{id}", "DELETE /api/v1/owner/services/{id}",

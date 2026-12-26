@@ -22,8 +22,8 @@ public static class SitePages
         <p><strong>What we collect.</strong> When you book an appointment we store your name, phone number, email address
         and the booking details (service, staff member, time). Business owners who register also give us a name and email
         address; their password is stored only as a hash.</p>
-        <p><strong>Why.</strong> Only to create and manage bookings and to send confirmation, reminder and cancellation
-        emails. We send them through the Gmail API with the send-only permission; we cannot read any mailbox.</p>
+        <p><strong>Why.</strong> Only to create and manage bookings and to send confirmation, reminder, cancellation and
+        password reset emails. We send them through the Gmail API with the send-only permission; we cannot read any mailbox.</p>
         <p><strong>Sharing.</strong> The business you book with sees your booking. We do not sell your data or share it
         with anyone else, except the hosting and email services needed to run Mawid.</p>
         <p><strong>Retention and deletion.</strong> You can cancel a booking through the link in your email until the

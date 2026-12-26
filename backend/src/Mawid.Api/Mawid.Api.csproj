@@ -25,4 +25,9 @@
     <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- 160 MB: keeps the process inside the free host's 256 MB, a limit the GC cannot see by itself. -->
+    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimit" Value="167772160" />
+  </ItemGroup>
+
 </Project>

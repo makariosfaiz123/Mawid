@@ -7,7 +7,7 @@ using Mawid.Domain;
 namespace Mawid.Infrastructure.Email;
 
 /// <summary>
-/// Code-based HTML emails (no Razor): four kinds × two languages, inline CSS, single column, 600 px max.
+/// Code-based HTML emails (no Razor): four appointment kinds and the password reset × two languages, inline CSS, single column, 600 px max.
 /// Every dynamic value is HTML-encoded. Dates use fixed name tables so output does not depend on ICU data
 /// being present on the host.
 /// </summary>
@@ -32,6 +32,29 @@ public sealed class EmailTemplateRenderer : IEmailTemplateRenderer
         return new RenderedEmail(subject, html);
     }
 
+    public RenderedEmail RenderPasswordReset(PasswordResetEmailModel model)
+    {
+        var ar = model.Language == "ar";
+        var (subject, greeting, button, note) = ar
+            ? ("إعادة تعيين كلمة السر – موعد",
+                $"أهلاً {model.FullName}، وصلنا طلب لإعادة تعيين كلمة السر لحسابك. اضغط الزر لاختيار كلمة سر جديدة.",
+                "اختيار كلمة سر جديدة",
+                $"يعمل الرابط مرة واحدة ولمدة {model.LifetimeMinutes} دقيقة. إذا لم تطلب ذلك فتجاهل هذه الرسالة، ولن تتغير كلمة السر.")
+            : ("Reset your password – Mawid",
+                $"Hi {model.FullName}, we received a request to reset your password. Use the button to choose a new one.",
+                "Choose a new password",
+                $"The link works once and for {model.LifetimeMinutes} minutes. If you did not ask for this, ignore this email and your password stays the same.");
+
+        var sb = new StringBuilder();
+        OpenLayout(sb, subject, ar);
+        sb.Append($"<h1 style=\"margin:0 0 16px;font-size:22px;line-height:1.3;\">{E(subject)}</h1>");
+        sb.Append($"<p style=\"margin:0 0 16px;font-size:16px;line-height:1.5;\">{E(greeting)}</p>");
+        AppendLink(sb, model.ResetUrl, button);
+        sb.Append($"<p style=\"margin:0;font-size:13px;line-height:1.5;color:#52525b;\">{E(note)}</p>");
+        CloseLayout(sb);
+        return new RenderedEmail(Sanitize(subject), sb.ToString());
+    }
+
     public static string FormatDate(DateTime local, bool arabic) => arabic
         ? $"{ArDays[(int)local.DayOfWeek]}، {local.Day} {ArMonths[local.Month - 1]} {local.Year}"
         : $"{EnDays[(int)local.DayOfWeek]}, {local.Day} {EnMonths[local.Month - 1]} {local.Year}";
@@ -49,17 +72,9 @@ public sealed class EmailTemplateRenderer : IEmailTemplateRenderer
 
     private static string BuildHtml(EmailTemplateModel m, Copy copy, bool ar)
     {
-        string E(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
-
-        var dir = ar ? "rtl" : "ltr";
         var align = ar ? "right" : "left";
         var sb = new StringBuilder();
-        sb.Append($"<!DOCTYPE html><html lang=\"{(ar ? "ar" : "en")}\" dir=\"{dir}\"><head><meta charset=\"utf-8\">");
-        sb.Append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
-        sb.Append($"<title>{E(copy.Subject)}</title></head>");
-        sb.Append($"<body dir=\"{dir}\" style=\"margin:0;padding:0;background:#f4f4f5;font-family:Tahoma,Arial,sans-serif;color:#18181b;\">");
-        sb.Append("<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"background:#f4f4f5;\"><tr><td align=\"center\" style=\"padding:24px 12px;\">");
-        sb.Append($"<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:8px;text-align:{align};\"><tr><td style=\"padding:28px 24px;\">");
+        OpenLayout(sb, copy.Subject, ar);
         sb.Append($"<p style=\"margin:0 0 4px;font-size:14px;color:#52525b;\">{E(m.BusinessName)}</p>");
         sb.Append($"<h1 style=\"margin:0 0 16px;font-size:22px;line-height:1.3;\">{E(copy.Heading)}</h1>");
         sb.Append($"<p style=\"margin:0 0 16px;font-size:16px;line-height:1.5;\">{E(copy.Greeting)}</p>");
@@ -93,8 +108,7 @@ public sealed class EmailTemplateRenderer : IEmailTemplateRenderer
             : (m.ManageUrl, copy.ManageLink);
         if (!string.IsNullOrEmpty(linkUrl))
         {
-            sb.Append($"<p style=\"margin:0 0 20px;\"><a href=\"{E(linkUrl)}\" style=\"display:inline-block;padding:12px 20px;background:#0f766e;color:#ffffff;text-decoration:none;border-radius:6px;font-size:16px;\">{E(linkText)}</a></p>");
-            sb.Append($"<p style=\"margin:0 0 16px;font-size:12px;color:#71717a;word-break:break-all;\">{E(linkUrl)}</p>");
+            AppendLink(sb, linkUrl, linkText);
         }
 
         if (m.Kind is EmailKind.BookingConfirmation or EmailKind.Reminder)
@@ -102,12 +116,35 @@ public sealed class EmailTemplateRenderer : IEmailTemplateRenderer
             sb.Append($"<p style=\"margin:0;font-size:13px;line-height:1.5;color:#52525b;\">{E(copy.CancellationNote(m.CancellationCutoffMinutes))}</p>");
         }
 
-        sb.Append("</td></tr></table></td></tr></table></body></html>");
+        CloseLayout(sb);
         return sb.ToString();
 
         static void Row(StringBuilder builder, string label, string value, string align) =>
             builder.Append($"<tr><td style=\"padding:6px 0;color:#52525b;width:38%;text-align:{align};\">{WebUtility.HtmlEncode(label)}</td>")
                 .Append($"<td style=\"padding:6px 0;font-weight:600;text-align:{align};\">{WebUtility.HtmlEncode(value)}</td></tr>");
+    }
+
+    private static string E(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
+
+    private static void OpenLayout(StringBuilder sb, string title, bool ar)
+    {
+        var dir = ar ? "rtl" : "ltr";
+        var align = ar ? "right" : "left";
+        sb.Append($"<!DOCTYPE html><html lang=\"{(ar ? "ar" : "en")}\" dir=\"{dir}\"><head><meta charset=\"utf-8\">");
+        sb.Append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
+        sb.Append($"<title>{E(title)}</title></head>");
+        sb.Append($"<body dir=\"{dir}\" style=\"margin:0;padding:0;background:#f4f4f5;font-family:Tahoma,Arial,sans-serif;color:#18181b;\">");
+        sb.Append("<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"background:#f4f4f5;\"><tr><td align=\"center\" style=\"padding:24px 12px;\">");
+        sb.Append($"<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:8px;text-align:{align};\"><tr><td style=\"padding:28px 24px;\">");
+    }
+
+    private static void CloseLayout(StringBuilder sb) =>
+        sb.Append("</td></tr></table></td></tr></table></body></html>");
+
+    private static void AppendLink(StringBuilder sb, string url, string text)
+    {
+        sb.Append($"<p style=\"margin:0 0 20px;\"><a href=\"{E(url)}\" style=\"display:inline-block;padding:12px 20px;background:#0f766e;color:#ffffff;text-decoration:none;border-radius:6px;font-size:16px;\">{E(text)}</a></p>");
+        sb.Append($"<p style=\"margin:0 0 16px;font-size:12px;color:#71717a;word-break:break-all;\">{E(url)}</p>");
     }
 
     private static string Sanitize(string subject)

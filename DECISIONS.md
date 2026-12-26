@@ -20,7 +20,7 @@ All decisions below are **approved by the owner**. Do not re-ask. Add anything y
 | 13 | Slot grid | 15 minutes; service durations are multiples of 15 (15–480) |
 | 14 | Customer accounts | None. Guests book and manage via a signed link |
 | 15 | Staff logins | Not in MVP (staff are records managed by the owner) |
-| 16 | Payments, email verification, password reset | Out of MVP |
+| 16 | Payments, email verification | Out of MVP. Password reset by email was added on 2026-12-26 (`05-auth-and-security.md`) |
 | 17 | Languages | Arabic (default, RTL) + English |
 
 ## Technical decisions
@@ -92,3 +92,9 @@ _One line each: decision — why._
 - `X-Forwarded-*` headers are ignored unless `Features__TrustForwardedHeaders=true`. MonsterASP already gives the real client IP as the connection address and passes a client-sent `X-Forwarded-For` through unchanged (checked on the host on 2026-12-23), so honouring it, as the spec first said, would let anyone reset the per-IP rate limits.
 - The deployed site seeds the demo salon, and its owner login (`demo@mawid.app`) is public on purpose, so anyone can edit that demo business.
 - Host finding (2026-12-26): IIS answers `411` to a POST without `Content-Length`, even with no body, so `jobs.yml` calls the endpoint with `--data ''`.
+- Password reset uses its own Identity token provider instead of the default one, which depends on Data Protection keys the host may lose on a restart. Nothing is stored, so no migration was needed. Rotating `Security__ManageTokenKey` also kills outstanding reset links. The answer is identical for unknown emails, but known ones take longer because the email is sent first; this is accepted because `register` already reveals existing accounts through `email_taken`.
+- Dates outside 2000-01-01…2100-12-31 and page numbers above 100000 are `validation_failed` (the extremes overflowed and answered 500).
+- Simultaneous identical requests: cancelling, completing or deleting time off twice succeeds; working hours are replaced in one transaction that locks the staff row (last save wins); staff-service changes that collide are `409 concurrency_conflict`.
+- Phone numbers typed with Arabic-Indic or Persian digits are accepted and stored in the usual `+201…` form.
+- The limit of 3 upcoming bookings per phone is checked before saving, so requests sent at exactly the same time can exceed it; the per-IP `booking-write` limit bounds that, and double booking stays impossible.
+- Local load test (2026-12-26, Release build, SQL Server LocalDB, rate limits off, fake email): 150 simultaneous users and 200 open SignalR connections for 35 s, 22,903 requests, no 5xx, p95 about 0.5 s or less for reads and bookings, at most 214 MB private memory, no overlapping appointments. The GC heap limit of 160 MB is part of the build (`Mawid.Api.csproj`) because the GC may not see the 256 MB limit of the host. It shows correctness under pressure, not the capacity of the shared host.

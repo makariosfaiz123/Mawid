@@ -1,3 +1,4 @@
+using System.Buffers.Text;
 using Mawid.Application.Abstractions;
 using Mawid.Application.Common;
 using Microsoft.AspNetCore.Identity;
@@ -80,6 +81,60 @@ public sealed class IdentityService(
     {
         var user = await users.FindByIdAsync(userId.ToString());
         return user is null ? null : ToAuthUser(user);
+    }
+
+    public async Task<PasswordResetTicket?> CreatePasswordResetAsync(string email, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByEmailAsync(email);
+        if (user is null)
+        {
+            return null;
+        }
+
+        var token = await users.GeneratePasswordResetTokenAsync(user);
+        return new PasswordResetTicket(ToAuthUser(user), $"{Base64Url.EncodeToString(user.Id.ToByteArray())}.{token}");
+    }
+
+    public async Task<Result<AuthUser>> ResetPasswordAsync(
+        string token, string newPassword, CancellationToken cancellationToken)
+    {
+        if (!TryReadUserId(token, out var userId, out var identityToken)
+            || await users.FindByIdAsync(userId.ToString()) is not { } user)
+        {
+            return Errors.ResetTokenInvalid();
+        }
+
+        var reset = await users.ResetPasswordAsync(user, identityToken, newPassword);
+        if (!reset.Succeeded)
+        {
+            // A concurrency failure means a parallel request already used this token.
+            return reset.Errors.Any(e => e.Code is nameof(IdentityErrorDescriber.InvalidToken)
+                                             or nameof(IdentityErrorDescriber.ConcurrencyFailure))
+                ? Errors.ResetTokenInvalid()
+                : Errors.Validation("newPassword", string.Join(" ", reset.Errors.Select(e => e.Description)));
+        }
+
+        // The owner proved access to the mailbox: earlier failed sign-ins must not keep them out.
+        await users.SetLockoutEndDateAsync(user, null);
+        await users.ResetAccessFailedCountAsync(user);
+        return ToAuthUser(user);
+    }
+
+    private static bool TryReadUserId(string token, out Guid userId, out string identityToken)
+    {
+        userId = Guid.Empty;
+        identityToken = string.Empty;
+        var dot = token.IndexOf('.');
+        Span<byte> id = stackalloc byte[16];
+        if (dot < 0 || !Base64Url.IsValid(token.AsSpan(0, dot), out var length) || length != id.Length
+            || !Base64Url.TryDecodeFromChars(token.AsSpan(0, dot), id, out _))
+        {
+            return false;
+        }
+
+        userId = new Guid(id);
+        identityToken = token[(dot + 1)..];
+        return true;
     }
 
     private async Task EnsureOwnerRoleAsync()

@@ -88,12 +88,27 @@ internal sealed class StaffRepository(MawidDbContext db) : IStaffRepository
         return await db.WorkingHours.AsNoTracking().Where(h => ids.Contains(h.StaffId)).ToListAsync(cancellationToken);
     }
 
+    public void AddWorkingHours(IReadOnlyCollection<WorkingHour> hours) => db.WorkingHours.AddRange(hours);
+
     public async Task ReplaceWorkingHoursAsync(
         Guid staffId, IReadOnlyCollection<WorkingHour> hours, CancellationToken cancellationToken)
     {
-        var existing = await db.WorkingHours.Where(h => h.StaffId == staffId).ToListAsync(cancellationToken);
-        db.WorkingHours.RemoveRange(existing);
-        db.WorkingHours.AddRange(hours);
+        await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+            // Locking the staff row queues parallel saves, so two schedules can never be merged into one.
+            await db.StaffMembers.Where(s => s.Id == staffId)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.SortOrder, x => x.SortOrder), cancellationToken);
+            await db.WorkingHours.Where(h => h.StaffId == staffId).ExecuteDeleteAsync(cancellationToken);
+            foreach (var hour in hours)
+            {
+                db.Entry(hour).State = EntityState.Added; // also right when a retry runs this again
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        });
     }
 
     public async Task<IReadOnlyList<TimeOff>> GetTimeOffsAsync(

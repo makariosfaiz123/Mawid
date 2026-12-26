@@ -18,6 +18,10 @@ public static class Errors
     public static Error RefreshTokenInvalid() => new(
         "refresh_token_invalid", "The refresh token is invalid or expired.", ErrorKind.Unauthorized);
 
+    public static Error ResetTokenInvalid() => new(
+        "reset_token_invalid", "The reset link is invalid or expired.", ErrorKind.Unprocessable,
+        "Request a new password reset email.");
+
     public static Error Forbidden(string detail = "You are not allowed to perform this action.") => new(
         "forbidden", "Access is forbidden.", ErrorKind.Forbidden, detail);
 

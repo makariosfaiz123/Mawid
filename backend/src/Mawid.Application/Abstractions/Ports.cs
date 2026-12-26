@@ -32,9 +32,13 @@ public sealed record EmailTemplateModel(
 
 public sealed record RenderedEmail(string Subject, string HtmlBody);
 
+public sealed record PasswordResetEmailModel(string Language, string FullName, string ResetUrl, int LifetimeMinutes);
+
 public interface IEmailTemplateRenderer
 {
     RenderedEmail Render(EmailTemplateModel model);
+
+    RenderedEmail RenderPasswordReset(PasswordResetEmailModel model);
 }
 
 /// <summary>Sends sent-immediately outbox messages and flushes pending ones. Never throws for send failures.</summary>
@@ -65,6 +69,9 @@ public interface IRealtimeNotifier
 
 public sealed record AuthUser(Guid Id, string Email, string FullName);
 
+/// <param name="Token">Opaque: identifies the user and proves the request. Only ever sent to the account's own address.</param>
+public sealed record PasswordResetTicket(AuthUser User, string Token);
+
 public interface IIdentityService
 {
     Task<Result<AuthUser>> RegisterAsync(
@@ -75,6 +82,12 @@ public interface IIdentityService
         string email, string password, CancellationToken cancellationToken);
 
     Task<AuthUser?> FindByIdAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Null when no account uses this email.</summary>
+    Task<PasswordResetTicket?> CreatePasswordResetAsync(string email, CancellationToken cancellationToken);
+
+    /// <summary>Sets the password and lifts a lockout. Unknown, expired and used tokens all give the same error.</summary>
+    Task<Result<AuthUser>> ResetPasswordAsync(string token, string newPassword, CancellationToken cancellationToken);
 }
 
 public sealed record TokenPair(
@@ -94,6 +107,9 @@ public interface ITokenService
 
     /// <summary>Revokes the presented token. Unknown tokens are ignored.</summary>
     Task RevokeAsync(string refreshToken, CancellationToken cancellationToken);
+
+    /// <summary>Revokes every active refresh token of the user.</summary>
+    Task RevokeAllAsync(Guid userId, CancellationToken cancellationToken);
 }
 
 public interface IManageTokenService
@@ -119,6 +135,9 @@ public sealed record AppLinks(string PublicWebBaseUrl)
 {
     public string ManageUrl(string language, string slug, Guid appointmentId, string manageToken) =>
         $"{PublicWebBaseUrl.TrimEnd('/')}/{language}/b/{slug}/manage/{appointmentId}#token={manageToken}";
+
+    public string PasswordResetUrl(string language, string token) =>
+        $"{PublicWebBaseUrl.TrimEnd('/')}/{language}/reset-password#token={token}";
 
     public string RebookUrl(string language, string slug) =>
         $"{PublicWebBaseUrl.TrimEnd('/')}/{language}/b/{slug}";

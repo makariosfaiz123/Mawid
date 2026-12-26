@@ -24,6 +24,8 @@ public static class DependencyInjection
         services.AddScoped<IOwnerAppointmentService, OwnerAppointmentService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.TryAddSingleton(new PasswordResetOptions());
+        services.AddScoped<IPasswordResetService, PasswordResetService>();
         services.TryAddSingleton(new JobOptions());
         services.AddSingleton<JobRunLock>();
         services.AddScoped<IJobService, JobService>();

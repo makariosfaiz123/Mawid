@@ -33,6 +33,9 @@ public sealed class FakeRenderer : IEmailTemplateRenderer
         Rendered.Add(model);
         return new RenderedEmail($"{model.Kind}:{model.Language}", $"<p>{model.ManageUrl}</p>");
     }
+
+    public RenderedEmail RenderPasswordReset(PasswordResetEmailModel model) =>
+        new($"PasswordReset:{model.Language}", $"<p>{model.ResetUrl}</p>");
 }
 
 /// <summary>Wires the real application services to in-memory fakes, with a controllable clock.</summary>

@@ -12,7 +12,7 @@ Times shown to people are always in the **business** time zone (`timeZoneId`), n
 | Area | Endpoints |
 |---|---|
 | **Public** (anonymous) | `GET /public/businesses/{slug}` · `GET …/availability/days?serviceId&staffId?&from&to` · `GET …/availability/slots?serviceId&staffId?&date` · `POST …/appointments` · `GET /public/appointments/{id}` · `POST /public/appointments/{id}/cancel` |
-| **Auth** | `POST /auth/register` · `/auth/login` · `/auth/refresh` · `/auth/logout` · `GET /auth/me` |
+| **Auth** | `POST /auth/register` · `/auth/login` · `/auth/refresh` · `/auth/logout` · `/auth/forgot-password` · `/auth/reset-password` · `GET /auth/me` |
 | **Owner** (`Owner` role, scoped to the owner's business) | `/owner/business` (POST/GET/PUT) · `/owner/services` · `/owner/staff` (+ `/services`, `/working-hours`, `/time-off`) · `DELETE /owner/time-off/{id}` · `/owner/appointments` (list, get, manual booking, `cancel`, `complete`, `no-show`) · `GET /owner/dashboard/summary` |
 | **Ops** | `GET /health` · `GET /health/ready` · `POST /internal/jobs/run` · `GET /openapi/v1.json` · Scalar at `/docs` |
 | **Real time** | SignalR `/hubs/public?slug={slug}` (anonymous) · `/hubs/owner` (JWT via `access_token` query) |
@@ -25,6 +25,8 @@ Times shown to people are always in the **business** time zone (`timeZoneId`), n
 - **Authentication:** `Authorization: Bearer <accessToken>` (15 min). Refresh tokens rotate on every use; presenting an
   already-used one revokes all of the user's sessions. The API never sets cookies (the frontend keeps tokens in httpOnly
   cookies on its own server).
+- **Password reset:** `forgot-password` answers `204` whether or not the account exists; the emailed link works once, for
+  60 minutes. A reset signs the user out everywhere.
 - **Guest links:** booking responses and emails carry a `manageToken` (HMAC of the appointment id). Send it as the
   `X-Manage-Token` header to view or cancel; the link carries it in the URL *fragment* so it never reaches a server log.
 - **Idempotency:** send `Idempotency-Key` (≤ 64 chars) on booking. A replay returns `200` with
@@ -34,7 +36,7 @@ Times shown to people are always in the **business** time zone (`timeZoneId`), n
 - **Tenancy:** the business is resolved from the signed-in owner; no endpoint accepts a business id. An id that belongs to
   another business answers `404`, exactly like a missing one.
 - **Rate limits** (per client IP, fixed window, `429` + `Retry-After`): `public-read` 120/min, `booking-write` 10 per
-  10 min (guest book/cancel), `auth` 10/min (login/register), refresh/logout 30/min. `/health` and `/internal/**` are not limited.
+  10 min (guest book/cancel), `auth` 10/min (login/register/forgot/reset password), refresh/logout 30/min. `/health` and `/internal/**` are not limited.
 
 ## Error codes
 
@@ -44,12 +46,13 @@ Times shown to people are always in the **business** time zone (`timeZoneId`), n
 | `unauthorized` | 401 | Missing, invalid or expired JWT (also a wrong `X-Job-Key`) |
 | `invalid_credentials` | 401 | Wrong email or password (same answer for unknown emails) |
 | `refresh_token_invalid` | 401 | Unknown, expired, revoked or reused refresh token |
+| `reset_token_invalid` | 422 | Password reset link unknown, expired (60 min) or already used |
 | `forbidden` | 403 | Authenticated but not allowed — e.g. the owner has not created a business yet |
 | `invalid_token` | 403 | Wrong guest manage token |
 | `not_found` | 404 | Missing, or belongs to another business |
 | `method_not_allowed` / `unsupported_media_type` | 405 / 415 | Wrong method / body is not JSON |
 | `slot_taken` | 409 | The time is no longer free or is not a valid start |
-| `concurrency_conflict` | 409 | `rowVersion` mismatch |
+| `concurrency_conflict` | 409 | `rowVersion` mismatch, or another request changed the same record at the same moment |
 | `slug_taken`, `email_taken`, `business_already_exists` | 409 | Uniqueness |
 | `job_already_running` | 409 | Overlapping job run |
 | `business_inactive`, `outside_booking_window`, `staff_not_offering_service`, `too_many_upcoming_bookings`, `cancellation_window_closed`, `invalid_status_transition`, `has_upcoming_appointments`, `idempotency_key_reuse` | 422 | Business-rule violations |

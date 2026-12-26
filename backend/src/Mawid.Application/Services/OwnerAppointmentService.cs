@@ -38,6 +38,7 @@ public sealed class OwnerAppointmentService(
     public const int MaxRangeDays = 92;
     public const int MaxPageSize = 100;
     public const int DefaultPageSize = 20;
+    public const int MaxPage = 100_000;
 
     private static readonly CancelAppointmentRequestValidator CancelValidator = new();
     private static readonly AppointmentActionRequestValidator ActionValidator = new();
@@ -56,6 +57,11 @@ public sealed class OwnerAppointmentService(
             return Errors.Validation("from", "Both 'from' and 'to' dates are required.");
         }
 
+        if (Rules.CheckDates(("from", query.From), ("to", query.To)) is { } unsupported)
+        {
+            return unsupported;
+        }
+
         if (query.To < query.From)
         {
             return Errors.Validation("to", "'to' must not be before 'from'.");
@@ -68,9 +74,9 @@ public sealed class OwnerAppointmentService(
 
         var page = query.Page ?? 1;
         var pageSize = query.PageSize ?? DefaultPageSize;
-        if (page < 1)
+        if (page is < 1 or > MaxPage)
         {
-            return Errors.Validation("page", "Page must be at least 1.");
+            return Errors.Validation("page", $"Page must be between 1 and {MaxPage}.");
         }
 
         if (pageSize is < 1 or > MaxPageSize)
@@ -149,9 +155,9 @@ public sealed class OwnerAppointmentService(
             outbox.Add(message);
         }
 
-        if (await SaveAsync(cancellationToken) is { } conflict)
+        if (!await TrySaveAsync(cancellationToken))
         {
-            return conflict;
+            return await ResolveConflictAsync(business, id, AppointmentStatus.CancelledByOwner, cancellationToken);
         }
 
         await notifications.AfterCancelledAsync(
@@ -211,9 +217,9 @@ public sealed class OwnerAppointmentService(
             appointment.MarkNoShow(now);
         }
 
-        if (await SaveAsync(cancellationToken) is { } conflict)
+        if (!await TrySaveAsync(cancellationToken))
         {
-            return conflict;
+            return await ResolveConflictAsync(business, id, target, cancellationToken);
         }
 
         await notifications.AfterUpdatedAsync(business, appointment, cancellationToken);
@@ -243,17 +249,27 @@ public sealed class OwnerAppointmentService(
         }
     }
 
-    private async Task<Error?> SaveAsync(CancellationToken cancellationToken)
+    private async Task<bool> TrySaveAsync(CancellationToken cancellationToken)
     {
         try
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            return null;
+            return true;
         }
         catch (ConcurrencyConflictException)
         {
             unitOfWork.DiscardChanges();
-            return Errors.ConcurrencyConflict();
+            return false;
         }
+    }
+
+    /// <summary>A double click is not a conflict: when the parallel request did the same thing, return its result.</summary>
+    private async Task<Result<OwnerAppointmentDto>> ResolveConflictAsync(
+        Business business, Guid id, AppointmentStatus target, CancellationToken cancellationToken)
+    {
+        var current = await appointments.GetAsync(business.Id, id, cancellationToken);
+        return current?.Status == target
+            ? current.ToOwnerDto(BusinessTime.GetZone(business.TimeZoneId))
+            : Errors.ConcurrencyConflict();
     }
 }

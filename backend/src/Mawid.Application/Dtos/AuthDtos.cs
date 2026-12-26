@@ -8,6 +8,11 @@ public sealed record RefreshRequest(string? RefreshToken);
 
 public sealed record LogoutRequest(string? RefreshToken);
 
+/// <param name="Language">Email language: <c>ar</c> (default) or <c>en</c>.</param>
+public sealed record ForgotPasswordRequest(string? Email, string? Language = null);
+
+public sealed record ResetPasswordRequest(string? Token, string? NewPassword);
+
 public sealed record UserDto(Guid Id, string Email, string FullName);
 
 public sealed record AuthResponse(

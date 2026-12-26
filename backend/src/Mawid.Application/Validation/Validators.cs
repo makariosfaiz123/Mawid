@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net.Mail;
 using FluentValidation;
+using Mawid.Application.Common;
 using Mawid.Application.Dtos;
 using Mawid.Domain.Entities;
 using Mawid.Domain.Scheduling;
@@ -10,6 +11,34 @@ namespace Mawid.Application.Validation;
 
 internal static class Rules
 {
+    public const string PasswordMessage = "Password must be at least 8 characters and contain a digit.";
+
+    /// <summary>Digits are ASCII only, exactly like Identity's own <c>RequireDigit</c> check.</summary>
+    public static bool IsValidPassword(string? password) =>
+        password is { Length: >= 8 and <= 128 } && password.Any(char.IsAsciiDigit);
+
+    /// <summary>Dates outside this range are typing mistakes, and the extremes overflow UTC conversions.</summary>
+    private static readonly DateOnly MinDate = new(2000, 1, 1);
+    private static readonly DateOnly MaxDate = new(2100, 12, 31);
+
+    public const string DateMessage = "The date must be between 2000-01-01 and 2100-12-31.";
+
+    public static bool IsSupportedDate(DateOnly date) => date >= MinDate && date <= MaxDate;
+
+    /// <summary>A validation error for the first date outside the supported range; missing dates are ignored.</summary>
+    public static Error? CheckDates(params ReadOnlySpan<(string Field, DateOnly? Date)> dates)
+    {
+        foreach (var (field, date) in dates)
+        {
+            if (date is { } value && !IsSupportedDate(value))
+            {
+                return Errors.Validation(field, DateMessage);
+            }
+        }
+
+        return null;
+    }
+
     public static bool IsValidEmail(string? email)
     {
         if (string.IsNullOrWhiteSpace(email) || email.Length > 254)
@@ -44,6 +73,8 @@ public sealed class CreateAppointmentRequestValidator : AbstractValidator<Create
         RuleFor(x => x.ServiceId).NotEmpty().WithMessage("Service is required.");
 
         RuleFor(x => x.StartUtc)
+            .Must(s => Rules.IsSupportedDate(DateOnly.FromDateTime(s)))
+            .WithMessage("Start time is required and must be a real date.")
             .Must(s => s.Minute % 15 == 0 && s.Second == 0 && s.Millisecond == 0)
             .WithMessage("Start time must be on the 15-minute grid.");
 
@@ -172,7 +203,7 @@ public sealed class ReplaceWorkingHoursRequestValidator : AbstractValidator<Repl
 
         When(x => x.Intervals is not null, () =>
         {
-            RuleForEach(x => x.Intervals!).ChildRules(interval =>
+            RuleForEach(x => x.Intervals!).NotNull().ChildRules(interval =>
             {
                 interval.RuleFor(i => i.DayOfWeek)
                     .Must(d => d is >= 0 and <= 6)
@@ -240,6 +271,9 @@ public sealed class CreateTimeOffRequestValidator : AbstractValidator<CreateTime
 
         When(x => x.StartDate.HasValue && x.EndDate.HasValue, () =>
         {
+            RuleFor(x => x.StartDate).Must(d => Rules.IsSupportedDate(d!.Value)).WithMessage(Rules.DateMessage);
+            RuleFor(x => x.EndDate).Must(d => Rules.IsSupportedDate(d!.Value)).WithMessage(Rules.DateMessage);
+
             RuleFor(x => x.EndDate)
                 .Must((x, end) => end >= x.StartDate)
                 .WithMessage("End date must not be before the start date.");
@@ -257,9 +291,7 @@ public sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest
     {
         RuleFor(x => x.Email).Must(Rules.IsValidEmail).WithMessage("Enter a valid email address.");
 
-        RuleFor(x => x.Password)
-            .Must(p => p is not null && p.Length >= 8 && p.Any(char.IsDigit) && p.Length <= 128)
-            .WithMessage("Password must be at least 8 characters and contain a digit.");
+        RuleFor(x => x.Password).Must(Rules.IsValidPassword).WithMessage(Rules.PasswordMessage);
 
         RuleFor(x => x.FullName)
             .Must(n => n is not null && n.Trim().Length is >= 2 and <= 100)
@@ -273,6 +305,24 @@ public sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
     {
         RuleFor(x => x.Email).NotEmpty().MaximumLength(254);
         RuleFor(x => x.Password).NotEmpty().MaximumLength(128);
+    }
+}
+
+public sealed class ForgotPasswordRequestValidator : AbstractValidator<ForgotPasswordRequest>
+{
+    public ForgotPasswordRequestValidator()
+    {
+        RuleFor(x => x.Email).Must(e => Rules.IsValidEmail(e?.Trim())).WithMessage("Enter a valid email address.");
+        RuleFor(x => x.Language).Must(l => l is null or "ar" or "en").WithMessage("Language must be 'ar' or 'en'.");
+    }
+}
+
+public sealed class ResetPasswordRequestValidator : AbstractValidator<ResetPasswordRequest>
+{
+    public ResetPasswordRequestValidator()
+    {
+        RuleFor(x => x.Token).NotEmpty().MaximumLength(256);
+        RuleFor(x => x.NewPassword).Must(Rules.IsValidPassword).WithMessage(Rules.PasswordMessage);
     }
 }
 

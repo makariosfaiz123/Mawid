@@ -99,6 +99,9 @@ public sealed class TokenService(
         }
     }
 
+    public Task RevokeAllAsync(Guid userId, CancellationToken cancellationToken) =>
+        RevokeAllActiveAsync(userId, clock.UtcNowSeconds(), cancellationToken);
+
     private async Task RevokeAllActiveAsync(Guid userId, DateTime now, CancellationToken cancellationToken)
     {
         // Parallel reuse attempts may revoke the same rows; on a conflict reload and try again.

@@ -77,6 +77,7 @@ builder.Services.AddSignalR(options =>
 builder.Services.AddSingleton<IRealtimeNotifier, SignalRRealtimeNotifier>();
 
 builder.Services.AddSingleton(new JobOptions(TimeSpan.FromSeconds(configuration.GetValue("Jobs:BudgetSeconds", 25.0))));
+builder.Services.AddSingleton(new PasswordResetOptions(configuration["Seed:DemoOwnerEmail"]));
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(configuration);
 builder.Services.AddMawidAuthentication();

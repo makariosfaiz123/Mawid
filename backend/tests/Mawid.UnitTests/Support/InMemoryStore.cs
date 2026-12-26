@@ -21,8 +21,6 @@ public sealed class InMemoryStore :
     private readonly List<EmailOutboxMessage> _newOutbox = [];
     private readonly List<TimeOff> _newTimeOffs = [];
     private readonly List<TimeOff> _removedTimeOffs = [];
-    private readonly List<WorkingHour> _newHours = [];
-    private readonly List<Guid> _staffWithReplacedHours = [];
     private readonly List<RefreshToken> _newTokens = [];
 
     public List<Business> Businesses { get; } = [];
@@ -81,7 +79,7 @@ public sealed class InMemoryStore :
         }
 
         var count = _newBusinesses.Count + _newServices.Count + _newStaff.Count + _newAppointments.Count
-                    + _newOutbox.Count + _newTimeOffs.Count + _removedTimeOffs.Count + _newHours.Count + _newTokens.Count;
+                    + _newOutbox.Count + _newTimeOffs.Count + _removedTimeOffs.Count + _newTokens.Count;
 
         Businesses.AddRange(_newBusinesses);
         Services.AddRange(_newServices);
@@ -100,12 +98,6 @@ public sealed class InMemoryStore :
             TimeOffs.Remove(removed);
         }
 
-        foreach (var staffId in _staffWithReplacedHours)
-        {
-            WorkingHours.RemoveAll(h => h.StaffId == staffId);
-        }
-
-        WorkingHours.AddRange(_newHours);
         RefreshTokens.AddRange(_newTokens);
         ClearPending();
         return Task.FromResult(count);
@@ -122,8 +114,6 @@ public sealed class InMemoryStore :
         _newOutbox.Clear();
         _newTimeOffs.Clear();
         _removedTimeOffs.Clear();
-        _newHours.Clear();
-        _staffWithReplacedHours.Clear();
         _newTokens.Clear();
     }
 
@@ -197,11 +187,13 @@ public sealed class InMemoryStore :
         IReadOnlyCollection<Guid> staffIds, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<WorkingHour>>(WorkingHours.Where(h => staffIds.Contains(h.StaffId)).ToList());
 
+    public void AddWorkingHours(IReadOnlyCollection<WorkingHour> hours) => WorkingHours.AddRange(hours);
+
     public Task ReplaceWorkingHoursAsync(
         Guid staffId, IReadOnlyCollection<WorkingHour> hours, CancellationToken cancellationToken)
     {
-        _staffWithReplacedHours.Add(staffId);
-        _newHours.AddRange(hours);
+        WorkingHours.RemoveAll(h => h.StaffId == staffId);
+        WorkingHours.AddRange(hours);
         return Task.CompletedTask;
     }
 
@@ -322,6 +314,10 @@ public sealed class InMemoryStore :
     Task<IReadOnlyList<EmailOutboxMessage>> IOutboxRepository.GetByIdsAsync(
         IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<EmailOutboxMessage>>(Outbox.Where(m => ids.Contains(m.Id)).OrderBy(m => m.CreatedAtUtc).ToList());
+
+    public Task<bool> ExistsSinceAsync(
+        EmailKind kind, string toEmail, DateTime sinceUtc, CancellationToken cancellationToken) =>
+        Task.FromResult(Outbox.Any(m => m.Kind == kind && m.ToEmail == toEmail && m.CreatedAtUtc >= sinceUtc));
 
     public Task<IReadOnlyList<EmailOutboxMessage>> GetPendingAsync(
         int batchSize, int maxAttempts, CancellationToken cancellationToken) =>

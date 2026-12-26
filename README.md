@@ -1,6 +1,6 @@
 # Mawid (موعد) — online appointment booking
 
-[![CI](https://github.com/OWNER/mawid/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/mawid/actions/workflows/ci.yml)
+[![CI](https://github.com/makariosfaiz123/Mawid/actions/workflows/ci.yml/badge.svg)](https://github.com/makariosfaiz123/Mawid/actions/workflows/ci.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-EF%20Core%2010-CC2927)
 ![License](https://img.shields.io/badge/license-portfolio-lightgrey)

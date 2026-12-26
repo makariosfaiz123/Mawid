@@ -2,6 +2,7 @@ using Mawid.Application.Abstractions;
 using Mawid.Application.Common;
 using Mawid.Application.Dtos;
 using Mawid.Application.Validation;
+using Mawid.Domain;
 using Mawid.Domain.Entities;
 using Mawid.Domain.Repositories;
 using Mawid.Domain.Scheduling;
@@ -159,7 +160,17 @@ public sealed class StaffManagementService(
         }
 
         staff.SetServices(wanted);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (Exception ex) when (ex is ConcurrencyConflictException or UniqueConstraintViolationException)
+        {
+            // A parallel request added or removed the same links.
+            unitOfWork.DiscardChanges();
+            return Errors.ConcurrencyConflict();
+        }
+
         return staff.ToDto();
     }
 
@@ -197,7 +208,6 @@ public sealed class StaffManagementService(
             .ToList();
 
         await staffRepository.ReplaceWorkingHoursAsync(staff!.Id, hours, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
         return await ReadHoursAsync(staff.Id, cancellationToken);
     }
 
@@ -259,7 +269,17 @@ public sealed class StaffManagementService(
         }
 
         staffRepository.RemoveTimeOff(timeOff);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            // A parallel request already deleted it: the goal is met.
+            unitOfWork.DiscardChanges();
+            return Result.Success();
+        }
+
         await notifications.SlotsChangedForDatesAsync(business.Value, timeOff.StaffId, DatesOf(timeOff), cancellationToken);
         return Result.Success();
     }

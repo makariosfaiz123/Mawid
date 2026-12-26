@@ -1,3 +1,4 @@
+using Mawid.Domain;
 using Mawid.Domain.Entities;
 using Mawid.Domain.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,11 @@ internal sealed class OutboxRepository(MawidDbContext db) : IOutboxRepository
             .OrderBy(m => m.CreatedAtUtc)
             .Take(batchSize)
             .ToListAsync(cancellationToken);
+
+    public Task<bool> ExistsSinceAsync(
+        EmailKind kind, string toEmail, DateTime sinceUtc, CancellationToken cancellationToken) =>
+        db.EmailOutbox.AnyAsync(
+            m => m.Kind == kind && m.ToEmail == toEmail && m.CreatedAtUtc >= sinceUtc, cancellationToken);
 
     public async Task<int> PurgeSentBeforeAsync(DateTime cutoffUtc, int batchSize, CancellationToken cancellationToken)
     {

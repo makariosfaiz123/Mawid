@@ -23,6 +23,7 @@ Base path `/api/v1`. JSON camelCase. Instants are ISO-8601 UTC with `Z`. Local d
 | `unauthorized` | 401 | Missing/invalid JWT |
 | `invalid_credentials` | 401 | Wrong email/password |
 | `refresh_token_invalid` | 401 | Unknown/expired/revoked refresh token |
+| `reset_token_invalid` | 422 | Unknown, expired or already used password reset link |
 | `forbidden` | 403 | Authenticated but not allowed |
 | `invalid_token` | 403 | Wrong guest manage token |
 | `not_found` | 404 | Missing, or belongs to another business |
@@ -35,7 +36,7 @@ Base path `/api/v1`. JSON camelCase. Instants are ISO-8601 UTC with `Z`. Local d
 | `rate_limited` | 429 | Includes `Retry-After` |
 
 ## Rate-limit policies (per client IP, fixed window, configurable)
-`public-read` 120/min · `booking-write` 10 per 10 min (create/cancel by guests) · `auth` 10/min (login, register) and 30/min (refresh). `/health` and `/internal/**` are not limited.
+`public-read` 120/min · `booking-write` 10 per 10 min (create/cancel by guests) · `auth` 10/min (login, register, forgot/reset password) and 30/min (refresh). `/health` and `/internal/**` are not limited.
 
 ## Public (anonymous)
 | Method & path | Notes |
@@ -76,6 +77,8 @@ Create booking request / `201` response:
 | `POST /auth/login` | `{ email, password }` → tokens |
 | `POST /auth/refresh` | `{ refreshToken }` → new pair (rotation) |
 | `POST /auth/logout` | `{ refreshToken }` → revoke, `204` |
+| `POST /auth/forgot-password` | `{ email, language? }` → always `204`; emails a reset link when the account exists |
+| `POST /auth/reset-password` | `{ token, newPassword }` → `204`; `reset_token_invalid` (422) when the link is unknown, expired or used |
 | `GET /auth/me` | `[Authorize]` → user + `hasBusiness` + business summary |
 
 Token response: `{ "accessToken", "accessTokenExpiresAtUtc", "refreshToken", "refreshTokenExpiresAtUtc", "user": { "id", "email", "fullName" } }`. Password rule: ≥ 8 chars with at least one digit.

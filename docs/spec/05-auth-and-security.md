@@ -16,6 +16,11 @@
 - **Reuse detection:** presenting an already-revoked token revokes **all** active refresh tokens of that user and returns `refresh_token_invalid`.
 - `logout` revokes the presented token. Expired/revoked tokens older than 30 days are purged by the jobs endpoint.
 
+## Password reset
+- `forgot-password` always answers `204`. When the account exists it emails `{PublicWebBaseUrl}/{lang}/reset-password#token=…` through the outbox, at most once per account every 2 minutes. The public demo account (`Seed__DemoOwnerEmail`) never gets one: its address is not a mailbox we own.
+- Token: user id + expiry + `HMAC-SHA256(Security__ManageTokenKey, purpose | user id | expiry | security stamp)`, valid for 60 minutes, nothing stored. Changing the password changes the security stamp, so a link works **once** and older links die with it.
+- `reset-password` applies the normal password rule, lifts a lockout and revokes every refresh token of the user. Access tokens already issued stay valid until they expire (≤ 15 minutes).
+
 ## Guest manage token
 `HMAC-SHA256(Security__ManageTokenKey, appointmentId)` Base64Url, no storage. Sent by the client as `X-Manage-Token`. Compared with `CryptographicOperations.FixedTimeEquals`. Rotating the key invalidates every outstanding link (acceptable for MVP; document it).
 

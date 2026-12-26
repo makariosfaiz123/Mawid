@@ -1,5 +1,6 @@
 using Mawid.Application.Abstractions;
 using Mawid.Application.Common;
+using Mawid.Application.Services;
 using Mawid.Domain;
 using Mawid.Domain.Entities;
 using Mawid.Domain.Repositories;
@@ -81,6 +82,15 @@ public sealed class OutboxDispatcher(
             && !await IsStillConfirmedAsync(appointmentId, cancellationToken))
         {
             // The appointment was cancelled or finished since the reminder was queued: nothing to remind about.
+            message.MarkSent(clock.UtcNowSeconds());
+            await unitOfWork.SaveChangesAsync(CancellationToken.None);
+            return SendOutcome.Skipped;
+        }
+
+        if (message.Kind == EmailKind.PasswordReset
+            && clock.GetUtcNow().UtcDateTime >= message.CreatedAtUtc + PasswordResetOptions.Lifetime)
+        {
+            // The link inside has expired; a late email would only confuse the owner.
             message.MarkSent(clock.UtcNowSeconds());
             await unitOfWork.SaveChangesAsync(CancellationToken.None);
             return SendOutcome.Skipped;

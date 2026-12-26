@@ -20,7 +20,7 @@ public readonly partial record struct PhoneNumber
             return false;
         }
 
-        var cleaned = StripRegex().Replace(input, string.Empty);
+        var cleaned = StripRegex().Replace(ToAsciiDigits(input), string.Empty);
         if (!ValidCharsRegex().IsMatch(cleaned))
         {
             return false;
@@ -62,12 +62,26 @@ public readonly partial record struct PhoneNumber
             ? new PhoneNumber(canonical)
             : throw new FormatException("Not a valid Egyptian mobile number.");
 
+    /// <summary>Arabic keyboards type Arabic-Indic (٠–٩) or Persian (۰–۹) digits.</summary>
+    private static string ToAsciiDigits(string input) => string.Create(input.Length, input, static (span, source) =>
+    {
+        for (var i = 0; i < span.Length; i++)
+        {
+            span[i] = source[i] switch
+            {
+                >= '\u0660' and <= '\u0669' => (char)(source[i] - '\u0660' + '0'),
+                >= '\u06F0' and <= '\u06F9' => (char)(source[i] - '\u06F0' + '0'),
+                var other => other,
+            };
+        }
+    });
+
     [GeneratedRegex(@"[\s\-()]")]
     private static partial Regex StripRegex();
 
-    [GeneratedRegex(@"^\+?\d+$")]
+    [GeneratedRegex(@"^\+?[0-9]+\z")]
     private static partial Regex ValidCharsRegex();
 
-    [GeneratedRegex(@"^1[0125]\d{8}$")]
+    [GeneratedRegex(@"^1[0125][0-9]{8}\z")]
     private static partial Regex MobileRegex();
 }

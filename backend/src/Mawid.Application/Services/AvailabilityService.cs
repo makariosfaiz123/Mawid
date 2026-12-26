@@ -1,5 +1,6 @@
 using Mawid.Application.Common;
 using Mawid.Application.Dtos;
+using Mawid.Application.Validation;
 using Mawid.Domain.Entities;
 using Mawid.Domain.Repositories;
 using Mawid.Domain.Scheduling;
@@ -30,6 +31,11 @@ public sealed class AvailabilityService(
         if (from is null || to is null)
         {
             return Errors.Validation("from", "Both 'from' and 'to' dates are required.");
+        }
+
+        if (Rules.CheckDates(("from", from), ("to", to)) is { } unsupported)
+        {
+            return unsupported;
         }
 
         if (to < from)
@@ -71,6 +77,11 @@ public sealed class AvailabilityService(
         if (date is null)
         {
             return Errors.Validation("date", "The 'date' is required.");
+        }
+
+        if (Rules.CheckDates(("date", date)) is { } unsupported)
+        {
+            return unsupported;
         }
 
         var context = await LoadAsync(slug, serviceId, staffId, cancellationToken);

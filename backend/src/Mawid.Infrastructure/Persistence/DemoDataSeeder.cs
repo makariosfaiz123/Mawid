@@ -94,7 +94,7 @@ public sealed class DemoDataSeeder(
                 WorkingHour.Create(member.Id, day, new TimeOnly(10, 0), new TimeOnly(14, 0)),
                 WorkingHour.Create(member.Id, day, new TimeOnly(15, 0), new TimeOnly(20, 0)),
             }).ToList();
-            await staffRepository.ReplaceWorkingHoursAsync(member.Id, hours, cancellationToken);
+            staffRepository.AddWorkingHours(hours);
         }
 
         var zone = BusinessTime.GetZone(business.TimeZoneId);

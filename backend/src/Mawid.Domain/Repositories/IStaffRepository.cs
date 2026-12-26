@@ -19,7 +19,10 @@ public interface IStaffRepository
     Task<IReadOnlyList<WorkingHour>> GetWorkingHoursAsync(
         IReadOnlyCollection<Guid> staffIds, CancellationToken cancellationToken);
 
-    /// <summary>Replaces every working interval of the staff member (tracked, not yet saved).</summary>
+    /// <summary>For a new staff member (tracked, not yet saved).</summary>
+    void AddWorkingHours(IReadOnlyCollection<WorkingHour> hours);
+
+    /// <summary>Replaces every working interval of the staff member in one transaction, saved immediately.</summary>
     Task ReplaceWorkingHoursAsync(
         Guid staffId, IReadOnlyCollection<WorkingHour> hours, CancellationToken cancellationToken);
 
