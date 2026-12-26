@@ -19,7 +19,7 @@ Status: `PASS` · `FAIL` · `TODO` (not tested yet) · `N/A`.
 | 2 | HTTPS works for the API (after the support ticket if needed) | yes | PASS | served over https; plain http answers 307 to https. ticket opened: unknown · activated: yes |
 | 3 | `/db`: EF migration succeeds on the host's SQL Server | yes | PASS | SQL Server 2025 (RTM-CU11, 17.0.5065.9) **Express Edition**, Windows Server 2025; compatibility level **170**; migration `Day0Init` applied, insert ok (1.6 s). The first attempt failed with `Login failed` because of a wrong password in the host's settings file; setting `ConnectionStrings__Default` as a panel environment variable (Local access string) fixed it. |
 | 4 | Outbound HTTPS sends an email | yes | PASS | Brevo was blocked (manual account review wants an own domain, site and privacy policy) and SMTP2GO refuses Gmail sign-ups, so the sender uses the Gmail API (`Email:Provider=Gmail`, see DECISIONS.md). `POST /email-test-gmail` on the host returned 200 in ~0.8 s and the message landed in the inbox (2026-12-23). OAuth app is published to production so the refresh token does not expire after 7 days. |
-| 5 | `/cors` works from `http://localhost:3000` **and** from a Vercel origin | yes | TODO | `http://localhost:3000`: PASS (`Access-Control-Allow-Origin` echoed). Vercel origin: not tested (no Vercel site yet; the host's allowed list contains only localhost). |
+| 5 | `/cors` works from `http://localhost:3000` **and** from a Vercel origin | yes | PASS | `http://localhost:3000`: PASS with the spike. Vercel origin: PASS with the real API on 2026-12-26 (GET and the preflight of a booking); other origins, now including localhost, get no CORS header. |
 | 6 | SignalR transport reached | no | PASS | default negotiation chose **WebSockets** · WebSockets: PASS · SSE: PASS · Long Polling: PASS (all four tests of `signalr.html` passed from a real browser) |
 | 7 | Deploy from GitHub Actions (Web Deploy/FTP) | no | PASS | `deploy-backend.yml` pushed the real API with Web Deploy on 2026-12-26: about 12 s for 47 MB, old spike files removed, `/health` and `/health/ready` OK right after. The AppOffline rule works, so there were no locked DLLs. |
 | 8 | Memory: working set stays well under 200 MB after several requests | yes | PASS | working set 135.9 MB (private 56.2 MB) after ~60 requests plus a few failing `/db` calls; workstation GC (`isServerGc=false`) |
@@ -50,5 +50,5 @@ Anything that changes the design — copy each into `DECISIONS.md → Assumption
 
 **Rule:** checks 1–5, 8 and 10 must pass to stay on MonsterASP.NET.
 
-- Outcome: stay on MonsterASP.NET so far — checks 1, 2, 3, 4 (Gmail API), 6, 7, 8 and 10 pass; the Vercel half of 5 and check 9 are still open. No reason to leave MonsterASP.NET so far.
+- Outcome: stay on MonsterASP.NET so far — checks 1 to 8 and 10 pass; check 9 (information only) is still open. No reason to leave MonsterASP.NET so far.
 - Reason:

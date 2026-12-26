@@ -12,7 +12,7 @@ same staff time, even under perfect concurrency.
 
 ![The landing page: a street of small shops under a sun that shows the next free time](docs/media/landing.jpg)
 
-**Website:** _going live on Vercel_ · **API docs (Scalar):** <https://mawid-day0.runasp.net/docs> ·
+**Live demo:** <https://mawidbooking.vercel.app> ([book at the demo salon](https://mawidbooking.vercel.app/b/demo-salon)) · **API docs (Scalar):** <https://mawid-day0.runasp.net/docs> ·
 **Demo owner:** `demo@mawid.app` / `Demo@12345` (public demo data; anyone can change it)
 
 > Free-tier note: the production API runs on a free host that sleeps when idle. **The first request after a quiet
@@ -219,7 +219,8 @@ invalidates every outstanding guest "manage my appointment" link.
 3. Run the **Deploy backend** workflow, first with `deploy` unticked (build and check only), then ticked.
 4. Set the repository variable `API_BASE_URL` to start the keep-alive and scheduled-jobs workflows.
 5. In Vercel, import the repository with **Root Directory** `frontend` and the environment variable
-   `NEXT_PUBLIC_API_BASE_URL` (the API's address, no trailing slash).
+   `NEXT_PUBLIC_API_BASE_URL` (the API's address, no trailing slash). The website's own address is in
+   `frontend/.env.production`.
 6. Set the repository variable `WEB_ORIGIN` to the website's address (no trailing slash) and run **Deploy backend** again:
    it allows the website to call the API and puts that address in the emails.
 
@@ -262,5 +263,5 @@ at `/docs` for the interactive reference.
 - [x] Frontend F0–F1: landing page, booking flow with live times, manage/cancel page (Arabic/RTL and English)
 - [x] Frontend F2–F3: owner sign-in with httpOnly cookies, shop setup, services, staff, hours, time off, settings, QR poster
 - [x] Frontend F4–F5: live appointment calendar, manual bookings, accessibility, SEO, browser tests
-- [ ] Frontend F6: website on Vercel
+- [x] Frontend F6: website live on Vercel
 - [ ] Phase 2: payments/deposits (Paymob), staff logins, customer accounts, SMS/WhatsApp, recurring bookings, branches

@@ -2,11 +2,11 @@
 
 Tick a step only when its **Done when** is true (build + tests green, committed).
 
-**Current status:** backend B0–B16 done, live at `https://mawid-day0.runasp.net` since 2026-12-26. Frontend F0–F5 done. F6 is prepared (README media, video script, CI browser tests, Vercel settings) and waits for the owner of this project to create the Vercel project and redeploy the API.
-**Notes for next session:** Integration tests ran on SQL Server LocalDB via `MAWID_TEST_SQLSERVER` (Docker missing); with Docker running, just `dotnet test` (Testcontainers). Next: finish F6 below, close D0 (Vercel origin, 30-minute idle). Frontend checks (in `frontend/`): `npm run lint`, `typecheck`, `format:check`, `test`, `build`, and `test:e2e` with a local API and site running.
+**Current status:** everything is live: the API at `https://mawid-day0.runasp.net` and the website at `https://mawidbooking.vercel.app` (since 2026-12-26). Backend B0–B16 and frontend F0–F5 done. F6 waits for a booking from a real phone, a reminder email and the video.
+**Notes for next session:** Integration tests ran on SQL Server LocalDB via `MAWID_TEST_SQLSERVER` (Docker missing); with Docker running, just `dotnet test` (Testcontainers). Next: finish F6 below, close D0 (30-minute idle). Frontend checks (in `frontend/`): `npm run lint`, `typecheck`, `format:check`, `test`, `build`, and `test:e2e` with a local API and site running.
 
 ## Day-0 spike (separate prompt, AFTER the backend runs locally and BEFORE the first deployment)
-- [ ] D0 — Throwaway API in `spikes/day0-api/` + `docs/day0-results.md` (spec: `docs/spec/08-deployment-and-day0.md`). **Done when:** it runs locally in Docker and the user has deployed it to MonsterASP and filled the results. **STATUS (2026-12-26):** the spike did its job and was replaced by the real API. Checks 1, 2, 3, 4 (email through the Gmail API), 6, 7 (deploy from GitHub Actions), 8 and 10 PASS; 5 passes for localhost (the Vercel origin waits for the frontend); 9 (30-minute idle) is not measured. See `docs/day0-results.md`.
+- [ ] D0 — Throwaway API in `spikes/day0-api/` + `docs/day0-results.md` (spec: `docs/spec/08-deployment-and-day0.md`). **Done when:** it runs locally in Docker and the user has deployed it to MonsterASP and filled the results. **STATUS (2026-12-26):** the spike did its job and was replaced by the real API. Checks 1, 2, 3, 4 (email through the Gmail API), 6, 7 (deploy from GitHub Actions), 8 and 10 PASS; 5 (the Vercel origin, checked 2026-12-26); 9 (30-minute idle) is not measured. See `docs/day0-results.md`.
 
 ## Backend (B0 → B16)
 - [x] **B0 Bootstrap** — `git init`, folders, `.gitignore`, `.editorconfig`, `global.json` (SDK 10), `Directory.Build.props`, `Directory.Packages.props` (central package management), 4 src projects + 2 test projects with the reference graph from `docs/spec/01-architecture.md`, architecture test. **Done when:** empty solution builds, architecture test passes.
@@ -36,8 +36,9 @@ Spec: `docs/spec/09-frontend.md`. One phase per prompt; do not start the next un
 - [x] F4 Owner appointments (calendar/list, actions, manual booking, realtime, summary) — checked against a local API: day, week and phone list, filters, cancel with a reason, completed and no-show, an appointment changed elsewhere meanwhile, booking for a customer, two people taking the same time, a public booking arriving live on another page. 217 unit + 171 integration tests pass. The new `slots` endpoint needs the API redeployed.
 - [x] F5 Polish (GSAP, a11y, responsive audit, SEO, Playwright smoke) — Lighthouse mobile on a local production build: booking page 100 performance / 100 accessibility (it was 81 before the headings stopped waiting for an animation), landing page 100 / 100. Playwright: 22 tests pass (booking and cancelling, owner login, live booking, manual booking, the same with the keyboard only, axe and horizontal overflow at 320–1920 px in light and dark). Not checked: a phone in the hand, a screen reader.
 - [ ] F6 Ship — prepared: README media and steps, `docs/demo-video.md`, `frontend/vercel.json`, browser tests in CI. Left:
-  - [ ] Vercel project (root directory `frontend`, `NEXT_PUBLIC_API_BASE_URL`)
-  - [ ] repository variable `WEB_ORIGIN`, then **Deploy backend** (sets CORS and the links in emails)
+  - [x] Vercel project (root directory `frontend`, `NEXT_PUBLIC_API_BASE_URL`)
+  - [x] repository variable `WEB_ORIGIN`, then **Deploy backend** (run 6): the API answers the website's origin and no other; live updates connect; the live booking page scores 100 performance / 100 accessibility in Lighthouse mobile
   - [ ] production smoke test, and a booking from a real phone (more than 4 hours ahead, or cancelling is refused) whose email arrives and whose cancel link opens
   - [ ] a reminder email seen once: book about 25 hours ahead, then run **Scheduled jobs** two hours later (bookings made less than 24 hours ahead get no reminder)
-  - [ ] live address in the README, `docs/media/schedule.jpg` retaken from the live site, video recorded
+  - [x] live address in the README
+  - [ ] `docs/media/schedule.jpg` retaken from the live site, video recorded

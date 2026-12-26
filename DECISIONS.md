@@ -125,4 +125,4 @@ _One line each: decision — why._
 - The appointment calendar is hand-made (day by staff, week, and a plain list on phones), so no calendar library was added. The chosen day, view, filters and open appointment live in the address.
 - Share pictures (Open Graph) are four static images, one per shop colour, instead of pictures made on request, which would need an Arabic font loaded on every call.
 - The first text of a page has no entrance animation: hiding it until the script ran cost 19 points of Lighthouse performance on the booking page.
-- The website's address falls back to the production domain that Vercel provides, so the API address is the only setting a deployment needs.
+- The live website's address is in `frontend/.env.production` (it is public). Without it the site falls back to the production domain that Vercel provides. The first Vercel domain redirects to the current one.
