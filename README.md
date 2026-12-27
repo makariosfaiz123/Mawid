@@ -17,7 +17,7 @@ same staff time, even under perfect concurrency.
 **Demo owner:** `demo@mawid.app` / `Demo@12345` (public demo data; anyone can change it)
 
 > Free-tier note: the production API runs on a free host that sleeps when idle. **The first request after a quiet
-> period can take ~30 seconds** while the server wakes up. A keep-alive workflow pings `/health` every 10 minutes, and
+> period can take ~30 seconds** while the server wakes up. A keep-alive workflow pings `/health` a few times a day, and
 > every client request that matters is idempotent so retries are safe.
 
 | A customer books in under a minute | The owner's day, one column per staff member |
@@ -36,7 +36,7 @@ same staff time, even under perfect concurrency.
 - **Real time:** slots disappear for other viewers as they are taken; owners get live appointment events (SignalR).
   Real time is an enhancement — every client works with REST alone.
 - **Sleep-proof operations:** no always-on worker. Reminders (24 h before), email delivery retries and purges run in an
-  idempotent endpoint triggered hourly by GitHub Actions.
+  idempotent endpoint that GitHub Actions triggers a few times a day.
 - **Bilingual:** Arabic (default, right to left) and English pages, emails and error messages; light and dark themes.
 
 ## Tech stack
@@ -87,8 +87,8 @@ ASP.NET Core or Infrastructure.
 ```mermaid
 flowchart LR
     B[Browser] --> V["Vercel (Next.js)"] --> A["API on MonsterASP.NET free<br/>ASP.NET Core in IIS + SQL Server"]
-    G[GitHub Actions cron] -- "/health every 10 min" --> A
-    G -- "POST /internal/jobs/run hourly" --> A
+    G[GitHub Actions cron] -- "/health, a few times a day" --> A
+    G -- "POST /internal/jobs/run, a few times a day" --> A
     A -- HTTPS --> Br[Gmail or Brevo email API]
 ```
 
@@ -230,11 +230,11 @@ invalidates every outstanding guest "manage my appointment" link.
 - `GET /health` — liveness, **never touches the database** (safe to ping every few minutes).
 - `GET /health/ready` — checks database connectivity (do not use for pinging; it wakes the database).
 - `POST /internal/jobs/run` (header `X-Job-Key`) — queues reminders, flushes the email outbox, purges old rows;
-  idempotent and bounded to 25 s. Called hourly by `.github/workflows/jobs.yml`.
-- GitHub notes: scheduled workflows run far less often than asked (measured on 2026-12-26/27: every 3 to 8 hours instead of
-  every 10 minutes or hourly), so a reminder arrives somewhat less than 24 hours ahead and the API does sleep. Also, scheduled workflows in a public repository are
-  disabled after 60 days without repository activity (re-enable them or push a commit). An optional second pinger
-  (e.g. UptimeRobot) is a good backup.
+  idempotent and bounded to 25 s. Called by `.github/workflows/jobs.yml`.
+- GitHub notes: scheduled workflows run far less often than asked. The schedules say hourly (jobs) and every 10 minutes
+  (keep-alive), but on 2026-12-26/27 both ran every 3 to 8 hours. So a reminder arrives somewhat less than 24 hours ahead,
+  and the API does sleep. Scheduled workflows in a public repository are also disabled after 60 days without repository
+  activity (re-enable them or push a commit). An optional second pinger (e.g. UptimeRobot) is a good backup.
 - Logs: console + `logs/mawid-.log` (7 days, 10 MB each); phone numbers and emails are masked, tokens and passwords never logged.
 
 ## Project structure
