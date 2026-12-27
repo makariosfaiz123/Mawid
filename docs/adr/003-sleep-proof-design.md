@@ -25,7 +25,7 @@ fire-and-forget work, would lose emails and reminders.
 
 ## Consequences
 - Emails are at-least-once; in a rare race an immediate dispatch and a job run could both send one message.
-- Reminder timing has the granularity of the cron (hourly, sometimes delayed by minutes) — acceptable for a 24-hour reminder.
+- Reminder timing has the granularity of the cron (hourly on paper; GitHub was measured to run it every 3 to 8 hours) — acceptable for a 24-hour reminder.
 - GitHub disables scheduled workflows in public repositories after 60 days without activity; documented in the README,
   with a second pinger (e.g. UptimeRobot) as optional backup.
 - The first request after idling can take ~30 s; the frontend shows a "waking up" banner and all booking writes are idempotent (ADR-006).

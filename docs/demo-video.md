@@ -1,4 +1,7 @@
-# Demo video (about 80 seconds)
+# Demo video
+
+A silent 50-second version with captions is in [`media/demo.mp4`](media/demo.mp4), recorded on a local copy with sample
+data. Below is a script of about 80 seconds for recording one with your own voice.
 
 Open the website once a few minutes before recording, so the free server is awake. Record the customer on a phone-sized
 window and the owner on a wide one. Have the owner's **Appointments** page open and signed in before you start.

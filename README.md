@@ -12,7 +12,8 @@ same staff time, even under perfect concurrency.
 
 ![The landing page: a street of small shops under a sun that shows the next free time](docs/media/landing.jpg)
 
-**Live demo:** <https://mawidbooking.vercel.app> ([book at the demo salon](https://mawidbooking.vercel.app/b/demo-salon)) · **API docs (Scalar):** <https://mawid-day0.runasp.net/docs> ·
+**Live demo:** <https://mawidbooking.vercel.app> ([book at the demo salon](https://mawidbooking.vercel.app/b/demo-salon)) ·
+**[Watch the 50-second video](docs/media/demo.mp4)** · **API docs (Scalar):** <https://mawid-day0.runasp.net/docs> ·
 **Demo owner:** `demo@mawid.app` / `Demo@12345` (public demo data; anyone can change it)
 
 > Free-tier note: the production API runs on a free host that sleeps when idle. **The first request after a quiet
@@ -230,7 +231,8 @@ invalidates every outstanding guest "manage my appointment" link.
 - `GET /health/ready` — checks database connectivity (do not use for pinging; it wakes the database).
 - `POST /internal/jobs/run` (header `X-Job-Key`) — queues reminders, flushes the email outbox, purges old rows;
   idempotent and bounded to 25 s. Called hourly by `.github/workflows/jobs.yml`.
-- GitHub notes: scheduled cron can be delayed by several minutes, and scheduled workflows in a public repository are
+- GitHub notes: scheduled workflows run far less often than asked (measured on 2026-12-26/27: every 3 to 8 hours instead of
+  every 10 minutes or hourly), so a reminder arrives somewhat less than 24 hours ahead and the API does sleep. Also, scheduled workflows in a public repository are
   disabled after 60 days without repository activity (re-enable them or push a commit). An optional second pinger
   (e.g. UptimeRobot) is a good backup.
 - Logs: console + `logs/mawid-.log` (7 days, 10 MB each); phone numbers and emails are masked, tokens and passwords never logged.
